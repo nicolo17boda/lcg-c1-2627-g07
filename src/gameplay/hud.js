@@ -1,6 +1,6 @@
 import { TEMA, pannello as crea_cornice, titolo as crea_titolo } from "./tema.js";
 import { LARGHEZZA, ALTEZZA } from "../config.js";
-import { COLORI, VITE_MAX } from "./config.js";
+import { VITE_MAX } from "./config.js";
 import { testo, fissa, adatta_testo } from "./grafica.js";
 
 // Una profondità esplicita mantiene l’HUD sopra gli oggetti creati anche in seguito.
@@ -36,7 +36,7 @@ function crea_indicatore_ricarica(s, x, y, icona) {
     for (const offset of [-5, 5]) {
       for (const lato of [-1, 1]) {
         const tratto = PP.shapes.rectangle_add(s, x + lato * 4, y + offset,
-          12, 3, COLORI.testo, 1);
+          12, 3, TEMA.pergamena, 1);
         tratto.geometry.angle = lato * 45;
         simbolo.push(tratto);
       }
@@ -79,7 +79,7 @@ export function crea_hud(s, { immagini }) {
       1, 26, TEMA.legno, 0.8);
     const divisore = PP.shapes.rectangle_add(s, 174, 68,
       272, 1, TEMA.legno, 0.8);
-    const titolo = testo(s, LARGHEZZA / 2, 40, "Meg", 22);
+    const titolo = crea_titolo(s, LARGHEZZA / 2, 40, "Meg", 32);
     const etichetta_salto = testo(s, 96, 140, "Doppio salto", 13);
     ricarica_salto = crea_indicatore_ricarica(s, 96, 102);
     const etichetta_padella = testo(s, 248, 140, "Lancio padella", 13);

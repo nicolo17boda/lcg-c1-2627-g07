@@ -75,10 +75,26 @@ const MONETE_ESPLORAZIONE = ZONE.flatMap(zona => {
 
 const SOFFITTI = [];
 const BATTUTE = [
-  ["Venditrice", "Ho bisogno di aiuto, ti ricompenseò!"],
-  ["Meg", "Devo affrontare tutti quei topi?"],
-  ["Venditrice", "Si purtroppo"],
-  ["Meg", "Li sconfiggerò tutti"],
+  ["Venditrice", "Avvicinatevi! C'è tutto quello che può servire. Cosa cercate?"],
+  ["Meg", "Sto preparando dei budini di pane e mi mancano ancora degli ingredienti. Mi sembra che tu possa avere proprio quello che cerco."],
+  ["Venditrice", "Ce l'ho sicuramente, fatto io, con le mie mani."],
+  ["Meg", "Perfetto. Quanto ti devo?"],
+  ["Venditrice", "A me niente. Se volete comprare qualcosa, dovete pagare mio marito."],
+  ["Meg", "Tuo marito?"],
+  ["Venditrice", "Sono io che produco e sono io che vendo. Ma i soldi vanno tutti a lui. È il capo della famiglia, e il capo della famiglia deve avere il pieno controllo di ciò che si guadagna."],
+  ["Meg", "E tu non puoi tenere nemmeno una moneta per te?"],
+  ["Venditrice", "Non posso gestire niente. Né i guadagni, né la merce, né i miei soldi. Se do via anche solo un pezzo di questa roba senza il suo permesso, è come se rubassi."],
+  ["Meg", "Rubare cosa? Quello che hai fatto tu?"],
+  ["Venditrice", "Lo so che suona strano. Ma per tutti, qui, ciò che faccio io appartiene a lui."],
+  ["Meg", "Non ti sembra ingiusto?"],
+  ["Venditrice", "A volte sì. Ma mi hanno sempre detto che è così che funziona una famiglia."],
+  ["Meg", "Una famiglia dovrebbe aiutarsi, non togliere a qualcuno il diritto di decidere."],
+  ["Venditrice", "Non avevo mai pensato che potesse essere diverso."],
+  ["Meg", "Il tuo lavoro ha valore. E anche tu dovresti poter decidere cosa farne."],
+  ["Venditrice", "Hai ragione, anche se non so se avrò mai il coraggio di affrontare mio marito, ma grazie di avermi ascoltata."],
+  ["Venditrice", "Vai a prendere senza farti vedere. Non voglio farti pagare."],
+  ["Meg", "Ma il tuo lavoro merita di essere pagato."],
+  ["Venditrice", "Lasciami fare una cosa che ho scelto io. Consideralo un regalo."],
 ];
 
 registra_livello({
@@ -92,5 +108,5 @@ registra_livello({
   elfi: PATTUGLIE_ELFI,
   drago_attivo: DRAGO_ATTIVO,
   monete: MONETE_ESPLORAZIONE, pattuglie: PATTUGLIE_TOPI,
-  venditrice: { x: 220, battute: BATTUTE }, mercato: true,
+  venditrice: { x: 220, battute: BATTUTE, ingrediente: "pane" }, mercato: true,
 });

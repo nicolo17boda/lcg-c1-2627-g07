@@ -1,5 +1,6 @@
 import { LARGHEZZA } from "../config.js";
 import { testo, fissa } from "./grafica.js";
+import { TEMA, pannello, titolo } from "./tema.js";
 import { crea_drago } from "./drago.js?v=drago-4";
 
 export const INGREDIENTI = [
@@ -10,7 +11,8 @@ export const INGREDIENTI = [
 
 // Stato della partita, indipendente dagli oggetti ricreati dopo una caduta.
 export function crea_stato_budino(config, casuale = Math.random) {
-  const posizioni = INGREDIENTI.map(({ zona }) => {
+  const posizioni = INGREDIENTI.map(({ id, zona }) => {
+    if (id === config.venditrice?.ingrediente) return null;
     const limiti = config.zone[zona];
     const candidati = [];
     for (const [inizio, larghezza] of config.terreni) {
@@ -101,29 +103,30 @@ export function crea_missione_budino(s, {
     oggetto.ph_obj.setDepth(100);
     return oggetto;
   }
-  fisso(PP.shapes.rectangle_add(s, LARGHEZZA - 136, 86, 232, 140, "0x1D2938", 0.96));
-  fisso(testo(s, LARGHEZZA - 136, 35, "Budino di pane", 17));
+  fisso(pannello(s, LARGHEZZA - 136, 108, 232, 184, TEMA.pannello, 0.96));
+  fisso(PP.shapes.rectangle_add(s, LARGHEZZA - 250, 108, 4, 184, TEMA.oro, 1));
+  fisso(titolo(s, LARGHEZZA - 136, 37, "Budino di pane", 28));
   const slots_ingredienti = [];
   const etichette_ingredienti = [];
   const icone_hud = INGREDIENTI.map((ingrediente, indice) => {
     const x = LARGHEZZA - 210 + indice * 74;
-    const slot = fisso(PP.shapes.rectangle_add(s, x, 77, 54, 48, "0x293A4E", 1));
-    PP.shapes.set_stroke(slot, 1, "0x65768A", 1);
+    const slot = fisso(pannello(s, x, 77, 54, 48, TEMA.legno));
     slots_ingredienti.push(slot);
     etichette_ingredienti.push(fisso(testo(s, x, 113, ingrediente.nome, 12)));
     const icona = s.add.image(x, 77, "ricetta-" + ingrediente.id)
       .setScrollFactor(0).setDepth(101).setVisible(stato.raccolti.has(ingrediente.id));
     return icona;
   });
-  const slot_budino = fisso(PP.shapes.rectangle_add(s, LARGHEZZA - 136,
-    77, 54, 48, "0x293A4E", 1));
-  PP.shapes.set_stroke(slot_budino, 1, "0x65768A", 1);
+  const slot_budino = fisso(pannello(s, LARGHEZZA - 136,
+    77, 54, 48, TEMA.legno));
   slot_budino.visibility.hidden = true;
   const etichetta_budino = fisso(testo(s, LARGHEZZA - 136, 113, "Budino", 12));
   etichetta_budino.visibility.hidden = true;
   const icona_budino = s.add.image(LARGHEZZA - 136, 77, "ricetta-budino-crudo")
     .setScrollFactor(0).setDepth(101).setVisible(false);
-  const stato_hud = fisso(testo(s, LARGHEZZA - 136, 138, "", 12));
+  fisso(PP.shapes.rectangle_add(s, LARGHEZZA - 136, 133, 200, 1, TEMA.legno, 0.8));
+  const stato_hud = fisso(testo(s, LARGHEZZA - 136, 164, "", 12));
+  stato_hud.ph_obj.setWordWrapWidth(208).setAlign("center");
   let messaggio_precedente;
   function aggiorna_hud() {
     const budino_creato = stato.impasto_pronto && !stato.drago_sconfitto;
@@ -147,6 +150,7 @@ export function crea_missione_budino(s, {
     }
   }
   INGREDIENTI.forEach((ingrediente, indice) => {
+    if (ingrediente.id === config.venditrice?.ingrediente) return;
     if (stato.raccolti.has(ingrediente.id)) return;
     const { x, y } = stato.posizioni[indice];
     const corpo = PP.shapes.rectangle_add(s, x, y, 44, 50, "0x000000", 0);
@@ -173,8 +177,10 @@ export function crea_missione_budino(s, {
     config, meg, stato, blocchi, bloccato, on_colpito, on_lancia_budino,
   });
   const puo_completare = () => stato.cotto && (!drago || stato.drago_sconfitto);
+  const pannello_invito = fisso(pannello(s, LARGHEZZA / 2, 650, 1040, 64, TEMA.pannello, 0.96));
+  pannello_invito.visibility.hidden = true;
   const invito = fisso(testo(s, LARGHEZZA / 2, 650, "", 18));
-  invito.ph_obj.setBackgroundColor("#1D2938").setPadding(12, 8);
+  invito.ph_obj.setWordWrapWidth(1000).setAlign("center");
   invito.visibility.hidden = true;
   let invito_precedente;
 
@@ -182,6 +188,7 @@ export function crea_missione_budino(s, {
     aggiorna_hud();
     if (bloccato()) {
       invito.visibility.hidden = true;
+      pannello_invito.visibility.hidden = true;
       drago?.aggiorna(delta);
       return;
     }
@@ -205,6 +212,7 @@ export function crea_missione_budino(s, {
         : "Prima devi cucinare il budino";
     }
     invito.visibility.hidden = !messaggio;
+    pannello_invito.visibility.hidden = !messaggio;
     if (messaggio !== invito_precedente) {
       PP.shapes.text_change(invito, messaggio);
       invito_precedente = messaggio;
@@ -215,6 +223,11 @@ export function crea_missione_budino(s, {
   aggiorna_hud();
   return {
     aggiorna,
+    ricevi_ingrediente(id) {
+      if (!stato.raccogli(id)) return false;
+      aggiorna_hud();
+      return true;
+    },
     puo_completare: () => stato.raccolti.size === INGREDIENTI.length && puo_completare(),
     distruggi: () => drago?.distruggi(),
   };

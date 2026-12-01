@@ -168,6 +168,7 @@ export function registra_livello(config) {
         },
         on_chiudi: () => {
           dialogo_finito = true;
+          missione_budino.ricevi_ingrediente(config.venditrice.ingrediente);
           PP.physics.set_allow_gravity(meg, true);
         },
       });
