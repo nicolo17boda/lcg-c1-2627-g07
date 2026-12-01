@@ -18,30 +18,35 @@ const TERRENI = [
   [5000, 1100], [6320, 1000], [7580, 1000], [8840, 1160],
   ...ZONE.slice(2).map(zona => [zona.inizio, zona.fine - zona.inizio]),
 ];
-// Rialzi da 220 px richiedono il doppio salto. Ogni terrazza offre
-// spazio per atterrare e attendere i 2 secondi di recupero.
+// Percorso basso: salti brevi alternati a terrazze su cui recuperare il doppio salto.
+// Le deviazioni segrete salgono a gradini e chiedono di tornare verso sinistra.
 const PIATTAFORME = [
-  [930, 400, 220], [1248, 280, 220],
-  [1864, 400, 220], [2289, 255, 100], [2656, 470, 220],
-  [3110, 400, 100], [3468, 490, 220], [3825, 300, 100],
-  [4229, 164, 220], [4672, 470, 220],
-  // Zona 2
-  [5808, 465, 100], [6110, 320, 220], [6452, 400, 100],
-  [6748, 250, 220], [7525, 450, 220], [7921, 300, 220],
-  [8424, 400, 100], [8845, 470, 100], [9370, 324, 220],
-  [9778, 400, 220],
-  // Zona 3
-  [10816, 450, 100], [11139, 340, 220], [11523, 445, 100],
-  [11871, 290, 220], [12404, 423, 100], [12769, 310, 220],
-  [13213, 470, 100], [13726, 450, 220], [14288, 350, 100],
-  [14643, 220, 100],
-  // Zona 4
-  [15370, 490, 220], [15760, 260, 220], [16080, 420, 100],
-  [16473, 300, 220], [16844, 490, 200], [17323, 370, 100],
-  [17810, 490, 220],
+  // Zona 1: ponti sui vuoti e primo percorso segreto sopra la fattoria.
+  [930, 400, 220], [1248, 490, 180],
+  [1864, 400, 220],
+  [2200, 490, 150], [2410, 360, 140], [2220, 210, 120],
+  [2656, 490, 220], [3110, 450, 160], [3468, 490, 220],
+  [3970, 490, 150], [4200, 370, 160], [4440, 450, 150], [4672, 490, 220],
+  // Zona 2: terrazze alternate e una deviazione di ritorno sopra il sentiero.
+  [5808, 490, 150], [6110, 400, 220],
+  [6600, 490, 150], [6820, 360, 140], [6640, 210, 120],
+  [7160, 450, 160], [7420, 490, 180], [7921, 380, 220],
+  [8260, 490, 150], [8490, 370, 150], [8740, 470, 160],
+  [9090, 490, 150], [9370, 380, 220], [9778, 490, 180],
+  // Zona 3: archi di salto sopra gli elfi; l'aroma premia l'esplorazione in alto.
+  [10440, 490, 160], [10670, 370, 160], [10900, 450, 180],
+  [11500, 490, 150], [11720, 360, 140], [11540, 210, 120],
+  [12380, 490, 160], [12610, 370, 160], [12850, 450, 180],
+  [13480, 490, 160], [13710, 370, 160], [13960, 450, 180],
+  [14540, 490, 180],
+  // Zona 4: salite e discese più scorrevoli prima dell'incontro col drago.
+  [15500, 490, 180], [15740, 370, 160], [15980, 450, 180],
+  [16420, 490, 180], [16660, 370, 160], [16900, 450, 180],
+  [17300, 490, 180], [17540, 370, 160], [17780, 490, 200],
 ];
+
 const ARCIERI = [
-  [5620], [8031, 300], [9480, 324],
+  [5620], [8031, 380], [9480, 380],
 ];
 const PATTUGLIE_ELFI = [
   [10500, 11000], [12480, 13000], [13900, 14400],
@@ -135,5 +140,10 @@ registra_livello({
     { id: "apprendista", nome: "Apprendista", x: 10220,
       colore: "0xB59AE8", battute: BATTUTE_APPRENDISTA, ingrediente: "uovo" },
   ],
-  posizioni_ingredienti: { latte: { x: 5430, y: SUOLO - 30 } },
+  posizioni_ingredienti: {
+    latte: { x: 5430, y: SUOLO - 30 },
+    miele: { x: 2280, y: 180, segreto: true },
+    cacao: { x: 6700, y: 180, segreto: true },
+    peperoncino: { x: 11600, y: 180, segreto: true },
+  },
 });

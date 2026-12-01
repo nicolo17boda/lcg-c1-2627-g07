@@ -190,22 +190,41 @@ export function crea_missione_budino(s, {
     const messaggio = stato.drago_sconfitto ? `Drago ${stato.umore} · puoi passare!` : stato.cotto
       ? drago ? "Budino pronto · offri al drago" : "Budino pronto"
       : stato.impasto_pronto ? "Ingredienti inseriti · cuoci al forno (zona 4)"
-        : stato.base_pronta ? "Scegli gli aromi al forno · zona 4" : "Raccogli pane, latte e uovo + gli aromi";
+        : stato.base_pronta ? "Scegli gli aromi al forno · zona 4" : "Raccogli la base · cerca gli aromi sulle terrazze nascoste";
     if (messaggio !== messaggio_precedente) {
       PP.shapes.text_change(stato_hud, messaggio);
       messaggio_precedente = messaggio;
     }
   }
+  const segreti = [];
   INGREDIENTI.forEach((ingrediente, indice) => {
     if (ingrediente_regalato(config, ingrediente.id)) return;
     if (stato.raccolti.has(ingrediente.id)) return;
-    const { x, y } = stato.posizioni[indice];
+    const { x, y, segreto } = stato.posizioni[indice];
     const corpo = PP.shapes.rectangle_add(s, x, y, 44, 50, "0x000000", 0);
     PP.physics.add(s, corpo, PP.physics.type.STATIC);
     const icona = s.add.image(x, y, "ricetta-" + ingrediente.id);
     const nome = testo(s, x, y - 36, ingrediente.nome, 15);
+    let nascondiglio;
+    if (segreto) {
+      // Foglie decorative: suggeriscono un oggetto senza svelarne il nome da lontano.
+      nascondiglio = s.add.graphics().setDepth(2);
+      nascondiglio.fillStyle(0x354c3c).fillEllipse(x - 18, y + 15, 44, 24)
+        .fillEllipse(x + 18, y + 14, 40, 27);
+      nascondiglio.fillStyle(0x66805a).fillEllipse(x - 27, y + 8, 16, 22)
+        .fillEllipse(x + 25, y + 5, 14, 24);
+      nascondiglio.fillStyle(0xc6a15b, 0.7).fillCircle(x, y - 12, 2);
+      nome.visibility.hidden = true;
+      icona.setAlpha(0.35);
+      segreti.push({ x, y, nome, icona, nascondiglio });
+    }
     PP.physics.add_overlap_f(s, meg, corpo, () => {
       if (bloccato() || !stato.raccogli(ingrediente.id)) return;
+      if (nascondiglio) {
+        const indice_segreto = segreti.findIndex(oggetto => oggetto.icona === icona);
+        if (indice_segreto >= 0) segreti.splice(indice_segreto, 1);
+        nascondiglio.destroy();
+      }
       PP.shapes.destroy(corpo);
       PP.shapes.destroy(nome);
       icona.destroy();
@@ -238,6 +257,13 @@ export function crea_missione_budino(s, {
 
   function aggiorna(delta = 1000 / PP.game.get_physics_fps(s)) {
     aggiorna_hud();
+    for (const segreto of segreti) {
+      const vicino = Math.abs(meg.geometry.x - segreto.x) < 150
+        && Math.abs(meg.geometry.y - segreto.y) < 120;
+      segreto.nome.visibility.hidden = !vicino;
+      segreto.icona.setAlpha(vicino ? 1 : 0.35);
+      segreto.nascondiglio.setAlpha(vicino ? 0.25 : 1);
+    }
     crafting.visibility.hidden = testo_crafting.visibility.hidden = true;
     if (bloccato()) {
       invito.visibility.hidden = true;
