@@ -1,5 +1,5 @@
 import { L_MEG, L_TOPO, A_TOPO, VITA_TOPO, SCALA_TOPO_GRANDE, QUOTA_TOPI_GRANDI, VELOCITA_TOPO, MARGINE_BUCO_TOPO,
-  SPESSORE_BARRIERA_TOPI, DANNO_ATTACCO, COLORI } from "./config.js?v=tutorial-1";
+  SPESSORE_BARRIERA_TOPI, DANNO_ATTACCO, COLORI } from "./config.js?v=tutorial-2";
 import { rettangolo_fisico } from "./grafica.js";
 
 // La selezione viene conservata dal livello per tutto il tentativo.

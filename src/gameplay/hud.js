@@ -1,7 +1,7 @@
 import { TEMA, pannello as crea_cornice, titolo as crea_titolo } from "./tema.js";
 import { LARGHEZZA, ALTEZZA } from "../config.js";
-import { PASSI_TUTORIAL } from "./tutorial.js";
-import { VITE_MAX } from "./config.js?v=tutorial-1";
+import { PASSI_TUTORIAL } from "./tutorial.js?v=tutorial-2";
+import { VITE_MAX } from "./config.js?v=tutorial-2";
 import { testo, fissa, adatta_testo } from "./grafica.js";
 
 // Una profondità esplicita mantiene l’HUD sopra gli oggetti creati anche in seguito.

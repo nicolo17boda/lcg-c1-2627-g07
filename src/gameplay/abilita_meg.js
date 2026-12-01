@@ -1,7 +1,7 @@
 import { LARGHEZZA, ALTEZZA } from "../config.js";
 import { A_MEG, VELOCITA, SALTO, COOLDOWN_DOPPIO_SALTO,
   COOLDOWN_LANCIO, COOLDOWN_MELEE, DURATA_MELEE, VELOCITA_PADELLA,
-  DURATA_RIENTRO_PADELLA, DANNO_ATTACCO, COLORI } from "./config.js?v=tutorial-1";
+  DURATA_RIENTRO_PADELLA, DANNO_ATTACCO, COLORI } from "./config.js?v=tutorial-2";
 
 export function crea_abilita_meg(s, {
   meg, topi, ostacoli, bloccato, danneggia, immagine_padella, on_azione = () => {},
@@ -132,7 +132,7 @@ export function crea_abilita_meg(s, {
         if (Math.abs(topo.corpo.geometry.x - lancio.skin.geometry.x) >= 15 + topo.larghezza / 2
             || Math.abs(topo.corpo.geometry.y - lancio.skin.geometry.y) >= 12 + topo.altezza / 2) continue;
         lancio.colpiti_ritorno.add(topo.id);
-        danneggia(topo, DANNO_ATTACCO / 2, true);
+        danneggia(topo, DANNO_ATTACCO / 2, true, "lancio");
       }
     }
     lancio.skin.geometry.angle += lancio.direzione * delta * 0.8;
@@ -170,7 +170,7 @@ export function crea_abilita_meg(s, {
         if (!visibile(lancio.corpo)) { attendi_rientro(lancio); return; }
         if (!visibile(topo.corpo)) return;
         lancio.colpiti_andata.add(topo.id);
-        danneggia(topo, DANNO_ATTACCO);
+        danneggia(topo, DANNO_ATTACCO, false, "lancio");
       }));
     }
   }
@@ -182,14 +182,14 @@ export function crea_abilita_meg(s, {
     for (const topo of topi) {
       if (topo.vita <= 0 || !colpisce_melee(topo)) continue;
       colpo_melee.colpiti.add(topo.id);
-      danneggia(topo, DANNO_ATTACCO);
+      danneggia(topo, DANNO_ATTACCO, false, "melee");
     }
   }
 
   function colpisci_melee(topo) {
     if (bloccato() || !colpisce_melee(topo)) return false;
     colpo_melee.colpiti.add(topo.id);
-    danneggia(topo, DANNO_ATTACCO);
+    danneggia(topo, DANNO_ATTACCO, false, "melee");
     return true;
   }
 

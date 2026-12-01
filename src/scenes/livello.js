@@ -1,4 +1,4 @@
-import { registra_livello } from "../gameplay/livello.js?v=tutorial-1";
+import { registra_livello } from "../gameplay/livello.js?v=tutorial-2";
 
 // Un unico livello continuo: ogni zona occupa 5.000 px.
 const LUNGHEZZA_ZONA = 5000;
@@ -121,14 +121,14 @@ registra_livello({
   nome: "livello", partenza: 110, arrivo: LUNGHEZZA - 70,
   zone: ZONE,
   skin_terreni: "zona1",
-  lunghezza: LUNGHEZZA, suolo: SUOLO, fine_tutorial: 600,
+  lunghezza: LUNGHEZZA, suolo: SUOLO,
   terreni: TERRENI, piattaforme: PIATTAFORME, soffitti: SOFFITTI,
   checkpoint: CHECKPOINT,
   arcieri: ARCIERI,
   elfi: PATTUGLIE_ELFI,
   drago_attivo: DRAGO_ATTIVO,
   pattuglie: PATTUGLIE_TOPI,
-  venditrice: { x: 740, battute: BATTUTE, ingrediente: "pane" },
+  venditrice: { x: 810, battute: BATTUTE, ingrediente: "pane" },
   personaggi: [
     { id: "figlia-fattore", nome: "Figlia del fattore", x: 5220,
       colore: "0x96B37B", battute: BATTUTE_FIGLIA_FATTORE },

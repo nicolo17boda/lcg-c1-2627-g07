@@ -1,6 +1,6 @@
 import { TEMA } from "./tema.js";
 import { font as FONT } from "../config.js";
-import { COLORI } from "./config.js?v=tutorial-1";
+import { COLORI } from "./config.js?v=tutorial-2";
 
 export function rettangolo_fisico(s, x, y, larghezza, altezza, colore) {
   const blocco = PP.shapes.rectangle_add(s,

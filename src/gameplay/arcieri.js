@@ -1,4 +1,4 @@
-import { A_MEG, VITA_TOPO, DANNO_ATTACCO } from "./config.js?v=tutorial-1";
+import { A_MEG, VITA_TOPO, DANNO_ATTACCO } from "./config.js?v=tutorial-2";
 
 const ALTEZZA = A_MEG + 12;
 const LARGHEZZA = 44;

@@ -1,16 +1,16 @@
-import { crea_stato_budino, crea_missione_budino } from "./budino.js?v=tutorial-1";
+import { crea_stato_budino, crea_missione_budino } from "./budino.js?v=tutorial-2";
 import { LARGHEZZA, ALTEZZA } from "../config.js";
-import { L_MEG, A_MEG, RIMBALZO_TOPO, VITE_MAX, COLORI } from "./config.js?v=tutorial-1";
+import { L_MEG, A_MEG, RIMBALZO_TOPO, VITE_MAX, COLORI } from "./config.js?v=tutorial-2";
 import { rettangolo_fisico, fissa, testo } from "./grafica.js";
 import { crea_elfi } from "./elfi.js";
 import { crea_arcieri } from "./arcieri.js?v=arcieri-1";
-import { crea_abilita_meg } from "./abilita_meg.js?v=tutorial-1";
-import { crea_nemici, scegli_topi_grandi } from "./nemici.js?v=tutorial-1";
+import { crea_abilita_meg } from "./abilita_meg.js?v=tutorial-2";
+import { crea_nemici, scegli_topi_grandi } from "./nemici.js?v=tutorial-2";
 import { crea_dialogo } from "./dialogo.js";
-import { crea_hud, crea_game_over } from "./hud.js?v=tutorial-1";
+import { crea_hud, crea_game_over } from "./hud.js?v=tutorial-2";
 import { prepara_skin_terreni, disegna_terreno } from "./terreni.js?v=terreno-zona1-2";
 import { crea_skin_personaggio } from "./personaggi.js";
-import { crea_stato_tutorial } from "./tutorial.js";
+import { crea_stato_tutorial } from "./tutorial.js?v=tutorial-2";
 import { apri_comandi } from "../scenes/comandi.js";
 import { apri_pausa } from "../scenes/pausa.js";
 
@@ -29,7 +29,8 @@ export function registra_livello(config) {
   let partenza = config.partenza;
   let vite = VITE_MAX;
   let tutorial = crea_stato_tutorial();
-  let barriera_tutorial, segnale_tutorial;
+  let barriera_tutorial;
+  let fase_porta;
   const dialoghi_finiti = new Set();
   const personaggi = [
     ...(config.venditrice ? [{ id: "venditrice", nome: "Venditrice", skin: "index",
@@ -84,15 +85,11 @@ export function registra_livello(config) {
     }
 
     barriera_tutorial = null;
-    segnale_tutorial = null;
     tutorial.posizione(meg.geometry.x);
-    if (!tutorial.finito) {
-      barriera_tutorial = rettangolo_fisico(s, config.fine_tutorial, -400,
-        16, SUOLO + 400, COLORI.checkpoint);
-      barriera_tutorial.visibility.alpha = 0.3;
-      PP.physics.add_collider(s, meg, barriera_tutorial);
-      segnale_tutorial = testo(s, config.fine_tutorial, SUOLO - 155, "Completa il tutorial", 18);
-    }
+    fase_porta = undefined;
+    aggiorna_porta_tutorial(s);
+    // Ostacolo basso, superabile con un salto singolo.
+    crea_blocco(s, 450, SUOLO - 65, 80, 65, skin_terreni.suolo);
 
     for (const x of CHECKPOINT) {
       const segnale = rettangolo_fisico(s, x, SUOLO - 90,
@@ -130,14 +127,17 @@ export function registra_livello(config) {
       bloccato, on_contatto: nemico => tocca_topo(s, nemico),
       on_morte: () => {},
     });
+    const bersagli = crea_bersagli_tutorial(s);
     const topi = nemici;
     nemici = {
-      elenco: [...topi.elenco, ...arcieri.elenco, ...elfi.elenco],
+      elenco: [...bersagli, ...topi.elenco, ...arcieri.elenco, ...elfi.elenco],
       aggiorna: () => {
         topi.aggiorna();
         elfi.aggiorna(1000 / PP.game.get_physics_fps(s));
       },
-      danneggia: (nemico, ...argomenti) => nemico.tipo === "arciere"
+      danneggia: (nemico, ...argomenti) => nemico.tipo === "tutorial"
+        ? colpisci_bersaglio(nemico, argomenti[2])
+        : nemico.tipo === "arciere"
         ? arcieri.danneggia(nemico, ...argomenti)
         : nemico.tipo === "elfo" ? elfi.danneggia(nemico, ...argomenti)
         : topi.danneggia(nemico, ...argomenti),
@@ -182,6 +182,43 @@ export function registra_livello(config) {
       on_colpito: () => riprova(s),
       on_lancia_budino: () => abilita.nascondi_padella(),
     });
+  }
+
+  function aggiorna_porta_tutorial(s) {
+    if (fase_porta === tutorial.passo) return;
+    fase_porta = tutorial.passo;
+    if (barriera_tutorial) {
+      PP.shapes.destroy(barriera_tutorial);
+      barriera_tutorial = null;
+    }
+    if (tutorial.finito) return;
+    const x = [260, 410, 620, 620][tutorial.passo];
+    barriera_tutorial = rettangolo_fisico(s, x, -400, 12, SUOLO + 400, COLORI.checkpoint);
+    barriera_tutorial.visibility.alpha = 0.3;
+    PP.physics.add_collider(s, meg, barriera_tutorial);
+  }
+
+  function crea_bersagli_tutorial(s) {
+    return [[330, "melee", 1], [700, "lancio", 3]].flatMap(([x, azione, passo]) => {
+      if (tutorial.passo > passo) return [];
+      const corpo = rettangolo_fisico(s, x - 24, SUOLO - 22, 48, 22, COLORI.checkpoint);
+      corpo.visibility.alpha = 0;
+      const skin = PP.assets.image.add(s, immagini.topo, x, SUOLO - 22, 0.5, 0.5);
+      skin.geometry.scale_x = 48 / 1001;
+      skin.geometry.scale_y = 48 / 1001;
+      const etichetta = testo(s, x, SUOLO - 75, azione === "melee" ? "Colpisci · C" : "Lancia · V", 16);
+      return [{ id: "tutorial-" + azione, tipo: "tutorial", corpo, skin, etichetta,
+        larghezza: 48, altezza: 22, vita: 1, azione, passo }];
+    });
+  }
+
+  function colpisci_bersaglio(bersaglio, azione) {
+    if (bersaglio.vita <= 0 || tutorial.passo !== bersaglio.passo || azione !== bersaglio.azione) return;
+    bersaglio.vita = 0;
+    PP.shapes.destroy(bersaglio.corpo);
+    PP.shapes.destroy(bersaglio.skin);
+    PP.shapes.destroy(bersaglio.etichetta);
+    tutorial.azione("bersaglio-" + azione);
   }
 
   function crea_esplorazione(s) {
@@ -362,21 +399,17 @@ export function registra_livello(config) {
     const appena = tasto => PP.interactive.kb.is_key_just_down(s, tasto);
     if (appena(tasti.R)) { ricomincia(); return; }
     if (dialogo?.attivo) { dialogo.aggiorna(); return; }
-    tutorial.posizione(meg.geometry.x);
+    tutorial.posizione(meg.geometry.x, PP.physics.is_on_ground(meg));
     const passo = tutorial.passo;
     // PoliPhaser richiama update con passo fisso alla frequenza della fisica.
     abilita.aggiorna(1000 / PP.game.get_physics_fps(s), {
       sinistra: premuto(tasti.LEFT) || premuto(tasti.A),
       destra: premuto(tasti.RIGHT) || premuto(tasti.D),
-      salto: passo >= 1 && (appena(tasti.SPACE) || appena(tasti.UP) || appena(tasti.W)),
-      melee: passo >= 2 && appena(tasti.C), lancio: passo >= 3 && appena(tasti.V),
+      salto: passo >= 2 && (appena(tasti.SPACE) || appena(tasti.UP) || appena(tasti.W)),
+      melee: passo >= 1 && appena(tasti.C), lancio: passo >= 3 && appena(tasti.V),
     });
     hud.aggiorna_tutorial(tutorial);
-    if (tutorial.finito && barriera_tutorial) {
-      PP.shapes.destroy(barriera_tutorial);
-      PP.shapes.destroy(segnale_tutorial);
-      barriera_tutorial = null;
-    }
+    aggiorna_porta_tutorial(s);
     aggiorna_hud();
     if (meg.geometry.y > ALTEZZA + A_MEG) riprova(s);
   }
