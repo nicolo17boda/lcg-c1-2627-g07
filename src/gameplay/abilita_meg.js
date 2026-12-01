@@ -11,6 +11,8 @@ export function crea_abilita_meg(s, {
 }) {
   // Mantiene i colpi a 22 px dal suolo anche con la nuova altezza di Meg.
   const quota_padella = A_MEG / 2 - 22;
+  const distanza_melee = 54;
+  const semilarghezza_melee = 38;
   let direzione_meg = 1;
   let recupero_melee = 0;
   let recupero_lancio = 0;
@@ -52,8 +54,8 @@ export function crea_abilita_meg(s, {
     aggiorna_skin_argentata();
     padella_in_mano.visibility.hidden = Boolean(padella_lanciata) || padella_nascosta_per_budino;
     const direzione = colpo_melee ? colpo_melee.direzione : direzione_meg;
-    const lunghezza = colpo_melee ? 64 : 40;
-    padella_in_mano.geometry.x = meg.geometry.x + direzione * (colpo_melee ? 48 : 34);
+    const lunghezza = colpo_melee ? semilarghezza_melee * 2 : 40;
+    padella_in_mano.geometry.x = meg.geometry.x + direzione * (colpo_melee ? distanza_melee : 34);
     padella_in_mano.geometry.y = meg.geometry.y + quota_padella;
     padella_in_mano.geometry.scale_x = lunghezza / 990;
     padella_in_mano.geometry.scale_y = lunghezza / 990;
@@ -62,8 +64,8 @@ export function crea_abilita_meg(s, {
 
   function colpisce_melee(topo) {
     if (padella_lanciata || !colpo_melee || colpo_melee.colpiti.has(topo.id)) return false;
-    const x = meg.geometry.x + colpo_melee.direzione * 48;
-    return Math.abs(topo.corpo.geometry.x - x) < 32 + topo.larghezza / 2
+    const x = meg.geometry.x + colpo_melee.direzione * distanza_melee;
+    return Math.abs(topo.corpo.geometry.x - x) < semilarghezza_melee + topo.larghezza / 2
       && Math.abs(topo.corpo.geometry.y - (meg.geometry.y + quota_padella)) < 23 + topo.altezza / 2;
   }
 
@@ -196,7 +198,7 @@ export function crea_abilita_meg(s, {
 
   function aggiorna_melee(s) {
     if (!colpo_melee) return;
-    colpo_melee.corpo.geometry.x = meg.geometry.x + colpo_melee.direzione * 48;
+    colpo_melee.corpo.geometry.x = meg.geometry.x + colpo_melee.direzione * distanza_melee;
     colpo_melee.corpo.geometry.y = meg.geometry.y + quota_padella;
     for (const topo of topi) {
       if (topo.vita <= 0 || !colpisce_melee(topo)) continue;

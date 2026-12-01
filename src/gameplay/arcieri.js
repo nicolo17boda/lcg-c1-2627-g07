@@ -8,46 +8,20 @@ const PORTATA = 650;
 const VELOCITA_FRECCIA = 360;
 const VITA_ARCIERE = VITA_TOPO * 4;
 
-// Sagoma pixel art provvisoria: cappuccio, tunica, faretra e arco.
-function prepara_texture(s) {
-  if (s.textures.exists("arciere")) return;
-  const g = s.make.graphics({ x: 0, y: 0, add: false });
-  const blocco = (colore, x, y, w, h) => g.fillStyle(colore).fillRect(x, y, w, h);
-  blocco(0x263c35, 12, 0, 24, 28);
-  blocco(0xcda477, 22, 8, 14, 16);
-  blocco(0x19272c, 32, 12, 4, 4);
-  blocco(0x416751, 12, 28, 24, 52);
-  blocco(0x304b3d, 8, 44, 8, 40);
-  blocco(0x9c7048, 8, 64, 28, 8);
-  blocco(0xcda477, 28, 36, 20, 8);
-  blocco(0x594537, 12, 80, 8, 32);
-  blocco(0x594537, 28, 80, 8, 32);
-  blocco(0x263038, 8, 112, 16, 8);
-  blocco(0x263038, 28, 112, 16, 8);
-  blocco(0x704c35, 2, 24, 8, 40);
-  blocco(0xd7d7bc, 4, 12, 2, 20);
-  blocco(0xd7d7bc, 8, 16, 2, 16);
-  g.lineStyle(3, 0xc49b64).beginPath().moveTo(46, 20)
-    .lineTo(54, 36).lineTo(54, 56).lineTo(46, 72).strokePath();
-  g.lineStyle(1, 0xe4dab7).lineBetween(46, 20, 46, 72);
-  g.generateTexture("arciere", 58, 120);
-  g.destroy();
-}
+const COLORE_ARCIERE = 0x808080;
 
 export function crea_arcieri(s, { meg, postazioni, suolo, blocchi, bloccato,
   on_contatto, on_morte, on_freccia }) {
-  prepara_texture(s);
   const frecce = new Set();
   const elenco = postazioni.map(([x, quota = suolo], indice) => {
     const corpo = PP.shapes.rectangle_add(s, x, quota - ALTEZZA / 2,
-      LARGHEZZA, ALTEZZA, "0x000000", 0);
+      LARGHEZZA, ALTEZZA, "0x808080", 1);
     PP.physics.add(s, corpo, PP.physics.type.STATIC);
     const nemico = {
       id: "arciere-" + indice, tipo: "arciere", corpo,
       larghezza: LARGHEZZA, altezza: ALTEZZA, grande: true,
       vita: VITA_ARCIERE, vita_max: VITA_ARCIERE, immune: 0,
       recupero: INTERVALLO, direzione: -1,
-      skin: s.add.image(x, quota, "arciere").setOrigin(0.5, 1).setFlipX(true),
     };
     PP.physics.add_overlap_f(s, meg, corpo, () => on_contatto(nemico));
     return nemico;
@@ -95,18 +69,17 @@ export function crea_arcieri(s, { meg, postazioni, suolo, blocchi, bloccato,
     for (const nemico of elenco) {
       if (nemico.vita <= 0) continue;
       nemico.immune = Math.max(0, nemico.immune - delta);
-      nemico.skin.setAlpha(nemico.immune ? 0.5 : 1);
+      nemico.corpo.visibility.alpha = nemico.immune ? 0.5 : 1;
       const dx = meg.geometry.x - nemico.corpo.geometry.x;
       if (Math.abs(dx) > PORTATA || meg.geometry.x < 5000 || meg.geometry.x >= 10000) {
         nemico.recupero = INTERVALLO;
-        nemico.skin.clearTint();
+        nemico.corpo.ph_obj.setFillStyle(COLORE_ARCIERE);
         continue;
       }
       nemico.direzione = dx < 0 ? -1 : 1;
-      nemico.skin.setFlipX(nemico.direzione < 0);
       nemico.recupero -= delta;
-      if (nemico.recupero <= PREAVVISO) nemico.skin.setTint(0xffd58a);
-      else nemico.skin.clearTint();
+      if (nemico.recupero <= PREAVVISO) nemico.corpo.ph_obj.setFillStyle(0xffd58a);
+      else nemico.corpo.ph_obj.setFillStyle(COLORE_ARCIERE);
       if (nemico.recupero <= 0) {
         spara(nemico);
         nemico.recupero = INTERVALLO;
@@ -120,7 +93,6 @@ export function crea_arcieri(s, { meg, postazioni, suolo, blocchi, bloccato,
     if (nemico.vita === 0) {
       on_morte(nemico);
       PP.shapes.destroy(nemico.corpo);
-      nemico.skin.destroy();
     } else nemico.immune = 250;
   }
 

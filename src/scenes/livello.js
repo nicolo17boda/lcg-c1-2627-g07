@@ -42,7 +42,9 @@ const PIATTAFORME = [
   [16473, 300, 220], [16844, 490, 200], [17323, 370, 100],
   [17810, 490, 220],
 ];
-const ARCIERI = [];
+const ARCIERI = [
+  [5620], [8031, 300], [9480, 324],
+];
 const DRAGO_ATTIVO = true;
 const CHECKPOINT = [2060, 4969, 7060, 9960, 12060, 14960, 17060,];
 const PATTUGLIE_TOPI = [
