@@ -1,4 +1,4 @@
-import { crea_stato_budino, crea_missione_budino } from "./budino.js?v=checkpoint-1";
+import { crea_stato_budino, crea_missione_budino } from "./budino.js?v=ricette-1";
 import { LARGHEZZA, ALTEZZA } from "../config.js";
 import { L_MEG, A_MEG, RIMBALZO_TOPO, VITE_MAX, COLORI } from "./config.js?v=checkpoint-1";
 import { rettangolo_fisico, fissa, testo } from "./grafica.js";
@@ -163,6 +163,8 @@ export function registra_livello(config) {
         battute: personaggio.battute,
         on_apri: () => {
           dialogo = conversazione;
+          vite = Math.min(VITE_MAX, vite + 1);
+          aggiorna_hud();
           abilita.sospendi();
           PP.physics.set_velocity_x(meg, 0);
           PP.physics.set_velocity_y(meg, 0);
@@ -207,8 +209,7 @@ export function registra_livello(config) {
       const skin = PP.assets.image.add(s, immagini.topo, x, SUOLO - 22, 0.5, 0.5);
       skin.geometry.scale_x = 48 / 1001;
       skin.geometry.scale_y = 48 / 1001;
-      const etichetta = testo(s, x, SUOLO - 75, azione === "melee" ? "Colpisci · C" : "Lancia · V", 16);
-      return [{ id: "tutorial-" + azione, tipo: "tutorial", corpo, skin, etichetta,
+      return [{ id: "tutorial-" + azione, tipo: "tutorial", corpo, skin,
         larghezza: 48, altezza: 22, vita: 1, azione, passo }];
     });
   }
@@ -218,7 +219,6 @@ export function registra_livello(config) {
     bersaglio.vita = 0;
     PP.shapes.destroy(bersaglio.corpo);
     PP.shapes.destroy(bersaglio.skin);
-    PP.shapes.destroy(bersaglio.etichetta);
     tutorial.azione("bersaglio-" + azione);
   }
 

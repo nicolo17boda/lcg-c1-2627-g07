@@ -49,10 +49,10 @@ const PATTUGLIE_ELFI = [
 const DRAGO_ATTIVO = true;
 const CHECKPOINT = [2060, 4969, 7060, 9960, 12060, 14960, 17060,];
 const PATTUGLIE_TOPI = [
-  [1360, 1560, { grande: false, velocita: 0.65 }],
-  [3100, 3240, { grande: true, velocita: 0.7 }],
-  [980, 1100, { quota: 400, grande: false, velocita: 0.55 }],
-  [1920, 2020, { quota: 400, grande: true, velocita: 0.45 }],
+  [1360, 1560, { velocita: 0.65 }],
+  [3100, 3240, { velocita: 0.7 }],
+  [980, 1100, { quota: 400, velocita: 0.55 }],
+  [1920, 2020, { quota: 400, velocita: 0.45 }],
 ];
 const SOFFITTI = [];
 const BATTUTE = [

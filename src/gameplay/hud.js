@@ -10,6 +10,7 @@ function fissa_hud(elemento, profondita = 100) {
   elemento.ph_obj.setDepth(profondita);
 }
 
+
 function crea_indicatore_ricarica(s, x, y, icona) {
   const fondo = PP.shapes.arc_add(s, x, y, 19, 0, 360, false, TEMA.legno, 0.45);
   const angolo_iniziale = -Math.PI / 2;

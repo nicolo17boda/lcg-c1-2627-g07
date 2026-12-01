@@ -25,7 +25,8 @@ export function crea_drago(s, {
   const etichetta = testo(s, drago_x, suolo - 250, "Drago · E lancia il budino", 21);
   const palle_fuoco = new Set();
   let recupero_fuoco = INTERVALLO_FUOCO;
-  let mostrato_sconfitto = false;
+  let umore_mostrato;
+  const espressione = s.add.graphics({ x: drago_x, y: suolo });
   let era_in_portata = false;
   let budino_lanciato = null;
 
@@ -76,7 +77,7 @@ export function crea_drago(s, {
     const direzione = meg.geometry.x < drago_x ? 1 : -1;
     const x = meg.geometry.x;
     const y = meg.geometry.y - 24;
-    const skin = s.add.image(x, y, "ricetta-budino-cotto").setDepth(50);
+    const skin = s.add.image(x, y, "ricetta-budino-cotto").setTint(stato.ricetta.colore).setDepth(50);
     const lancio = { x, y, skin, direzione, restante: 2000 };
     budino_lanciato = lancio;
     on_lancia_budino();
@@ -97,11 +98,27 @@ export function crea_drago(s, {
       && Math.abs(meg.geometry.y - (suolo - 54)) < TOLLERANZA_VERTICALE_LANCIO;
     if (!bloccato() && vicino && premuto && stato.cotto
         && !stato.drago_sconfitto && !budino_lanciato) lancia_budino();
-    if (stato.drago_sconfitto && !mostrato_sconfitto) {
-      PP.shapes.text_change(etichetta, "Drago sconfitto · sazio di budino");
-      mostrato_sconfitto = true;
+    if (stato.umore !== umore_mostrato) {
+      umore_mostrato = stato.umore;
+      const reazioni = {
+        contento: "Drago contento · Che dolce delizia!",
+        triste: "Drago triste · È troppo amaro…",
+        arrabbiato: "Drago arrabbiato · Troppo piccante!",
+      };
+      PP.shapes.text_change(etichetta, reazioni[stato.umore] ?? "Drago · E lancia il budino");
+      espressione.clear();
+      espressione.lineStyle(4, 0x24212b);
+      if (stato.umore === "contento") {
+        espressione.lineBetween(-128, -128, -114, -120).lineBetween(-114, -120, -100, -128);
+      } else if (stato.umore === "triste") {
+        espressione.lineBetween(-128, -120, -114, -128).lineBetween(-114, -128, -100, -120);
+        espressione.fillStyle(0x74c9ed).fillEllipse(-84, -144, 7, 12);
+      } else if (stato.umore === "arrabbiato") {
+        espressione.lineBetween(-98, -172, -78, -165).lineBetween(-128, -123, -101, -123);
+        espressione.fillStyle(0xeb6247).fillCircle(-64, -146, 8);
+      }
+      recupero_fuoco = INTERVALLO_FUOCO;
     }
-    drago.setAlpha(stato.drago_sconfitto ? 0.55 : 1);
 
     const fermo = bloccato() || stato.drago_sconfitto;
     aggiorna_palle(delta, fermo);
@@ -137,11 +154,11 @@ export function crea_drago(s, {
     }
 
     if (bloccato() || !vicino) return "";
-    if (stato.drago_sconfitto) return "Il drago è sazio! Raggiungi l’arrivo.";
+    if (stato.drago_sconfitto) return `Il drago è ${stato.umore}, ma ti lascia passare! Raggiungi l’arrivo.`;
     if (budino_lanciato) return "Il budino vola verso il drago!";
     return stato.cotto
       ? "Premi E per lanciare il budino al drago"
-      : "Il drago può essere sconfitto solo con il budino cucinato";
+      : "Prepara un budino al forno e scopri se piace al drago";
   }
 
   return {
@@ -149,6 +166,7 @@ export function crea_drago(s, {
     distruggi() {
       for (const palla of palle_fuoco) rimuovi_palla(palla);
       rimuovi_budino_lanciato();
+      espressione.destroy();
     },
   };
 }
