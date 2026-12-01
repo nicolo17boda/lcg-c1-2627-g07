@@ -1,10 +1,11 @@
 import {LARGHEZZA, ALTEZZA, font as FONT, font_titolo as FONT_TITOLO} from "./config.js";
 import "./menu.js";
-import "./scenes/livello.js?v=terreno-zona1-2";
-import "./scenes/mercato.js?v=padella-argentata-1";
+import "./scenes/livello.js?v=tutorial-1";
+import { registra_comandi } from "./scenes/comandi.js";
 import { registra_pausa } from "./scenes/pausa.js";
 
 registra_pausa();
+registra_comandi();
 
 const config = {
     canvas_width: LARGHEZZA,

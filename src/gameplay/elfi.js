@@ -1,4 +1,4 @@
-import { DANNO_ATTACCO } from "./config.js";
+import { DANNO_ATTACCO } from "./config.js?v=tutorial-1";
 
 const LARGHEZZA = 28;
 const ALTEZZA = 36;

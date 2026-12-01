@@ -1,5 +1,5 @@
 import { L_MEG, L_TOPO, A_TOPO, VITA_TOPO, SCALA_TOPO_GRANDE, QUOTA_TOPI_GRANDI, VELOCITA_TOPO, MARGINE_BUCO_TOPO,
-  SPESSORE_BARRIERA_TOPI, DANNO_ATTACCO, COLORI } from "./config.js";
+  SPESSORE_BARRIERA_TOPI, DANNO_ATTACCO, COLORI } from "./config.js?v=tutorial-1";
 import { rettangolo_fisico } from "./grafica.js";
 
 // La selezione viene conservata dal livello per tutto il tentativo.
@@ -62,7 +62,7 @@ export function crea_nemici(s, { meg, pattuglie: PATTUGLIE_TOPI, terreni: TERREN
         id, corpo, skin, minimo, massimo, grande, larghezza, altezza, vita_max,
         velocita, direzione: opzioni?.direzione ?? 1, vita: vita_max, immune: false,
       };
-      // Barriere dedicate ai topi: Meg e le monete possono attraversarle.
+      // Barriere dedicate ai topi: Meg può attraversarle.
       for (const [x, direzione] of [
         [minimo - larghezza / 2 - SPESSORE_BARRIERA_TOPI, 1],
         [massimo + larghezza / 2, -1],

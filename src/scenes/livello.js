@@ -1,7 +1,6 @@
-import { registra_livello } from "../gameplay/livello.js?v=terreno-zona1-2";
+import { registra_livello } from "../gameplay/livello.js?v=tutorial-1";
 
 // Un unico livello continuo: ogni zona occupa 5.000 px.
-const SPAZIO_INIZIALE = 300;
 const LUNGHEZZA_ZONA = 5000;
 const LUNGHEZZA = LUNGHEZZA_ZONA * 4;
 const ZONE = [
@@ -11,7 +10,6 @@ const ZONE = [
   { inizio: 15000, fine: 20000, skin: null, sfondo: null },
 ];
 const SUOLO = 620;
-const DISTANZA_ISTRUZIONI = 200 + SPAZIO_INIZIALE;
 // Dal primo salto di riscaldamento ai vuoti da 320–360 px: il salto
 // singolo copre circa 265 px, il doppio circa 450 px (gravità 2000).
 const TERRENI = [
@@ -51,28 +49,11 @@ const PATTUGLIE_ELFI = [
 const DRAGO_ATTIVO = true;
 const CHECKPOINT = [2060, 4969, 7060, 9960, 12060, 14960, 17060,];
 const PATTUGLIE_TOPI = [
-  [530, 790, { grande: false, velocita: 0.65 }],
+  [1360, 1560, { grande: false, velocita: 0.65 }],
   [3100, 3240, { grande: true, velocita: 0.7 }],
   [980, 1100, { quota: 400, grande: false, velocita: 0.55 }],
   [1920, 2020, { quota: 400, grande: true, velocita: 0.45 }],
 ];
-const RELIQUIE = [];
-// Quindici monete per zona, distribuite su superfici raggiungibili.
-const MONETE_ESPLORAZIONE = ZONE.flatMap(zona => {
-  const superfici = [
-    ...TERRENI.filter(([x]) => x >= zona.inizio && x < zona.fine)
-      .map(([x, larghezza]) => [x, SUOLO, larghezza]),
-    ...PIATTAFORME.filter(([x]) => x >= zona.inizio && x < zona.fine),
-  ].sort((a, b) => a[0] - b[0]);
-  return Array.from({ length: 15 }, (_, i) => {
-    const indice = i % superfici.length;
-    const [x, y, larghezza] = superfici[indice];
-    const quantita = Math.ceil((15 - indice) / superfici.length);
-    const posizione = Math.floor(i / superfici.length) + 1;
-    return [x + larghezza * posizione / (quantita + 1), y - 40];
-  });
-});
-
 const SOFFITTI = [];
 const BATTUTE = [
   ["Venditrice", "Avvicinatevi! C'è tutto quello che può servire. Cosa cercate?"],
@@ -140,14 +121,14 @@ registra_livello({
   nome: "livello", partenza: 110, arrivo: LUNGHEZZA - 70,
   zone: ZONE,
   skin_terreni: "zona1",
-  lunghezza: LUNGHEZZA, suolo: SUOLO, fine_istruzioni: 110 + DISTANZA_ISTRUZIONI,
+  lunghezza: LUNGHEZZA, suolo: SUOLO, fine_tutorial: 600,
   terreni: TERRENI, piattaforme: PIATTAFORME, soffitti: SOFFITTI,
-  checkpoint: CHECKPOINT, reliquie: RELIQUIE,
+  checkpoint: CHECKPOINT,
   arcieri: ARCIERI,
   elfi: PATTUGLIE_ELFI,
   drago_attivo: DRAGO_ATTIVO,
-  monete: MONETE_ESPLORAZIONE, pattuglie: PATTUGLIE_TOPI,
-  venditrice: { x: 220, battute: BATTUTE, ingrediente: "pane" }, mercato: true,
+  pattuglie: PATTUGLIE_TOPI,
+  venditrice: { x: 740, battute: BATTUTE, ingrediente: "pane" },
   personaggi: [
     { id: "figlia-fattore", nome: "Figlia del fattore", x: 5220,
       colore: "0x96B37B", battute: BATTUTE_FIGLIA_FATTORE },

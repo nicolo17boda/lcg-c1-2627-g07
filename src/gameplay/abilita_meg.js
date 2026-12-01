@@ -1,14 +1,10 @@
 import { LARGHEZZA, ALTEZZA } from "../config.js";
 import { A_MEG, VELOCITA, SALTO, COOLDOWN_DOPPIO_SALTO,
   COOLDOWN_LANCIO, COOLDOWN_MELEE, DURATA_MELEE, VELOCITA_PADELLA,
-  DURATA_RIENTRO_PADELLA, DANNO_ATTACCO,
-  BONUS_DANNO_PADELLA_ARGENTATA, BONUS_VELOCITA_RIENTRO_PADELLA_ARGENTATA,
-  TINTA_PADELLA_ARGENTATA, COLORI } from "./config.js?v=padella-argentata-1";
+  DURATA_RIENTRO_PADELLA, DANNO_ATTACCO, COLORI } from "./config.js?v=tutorial-1";
 
 export function crea_abilita_meg(s, {
-  meg, topi, ostacoli, bloccato, danneggia, immagine_padella,
-  padella_argentata = () => false,
-  stivali_leggeri = () => false,
+  meg, topi, ostacoli, bloccato, danneggia, immagine_padella, on_azione = () => {},
 }) {
   // Mantiene i colpi a 22 px dal suolo anche con la nuova altezza di Meg.
   const quota_padella = A_MEG / 2 - 22;
@@ -22,29 +18,12 @@ export function crea_abilita_meg(s, {
   let colpo_melee = null;
   let padella_lanciata = null;
   let padella_nascosta_per_budino = false;
-  let pelle_argentata_applicata = padella_argentata();
   function crea_skin_padella(x, y, lunghezza, direzione) {
     const skin = PP.assets.image.add(s, immagine_padella, x, y, 0.5, 0.5);
-    if (pelle_argentata_applicata) skin.ph_obj.setTint(TINTA_PADELLA_ARGENTATA);
     skin.geometry.scale_x = lunghezza / 990;
     skin.geometry.scale_y = lunghezza / 990;
     skin.geometry.angle = direzione > 0 ? 90 : 270;
     return skin;
-  }
-
-  function aggiorna_skin_argentata() {
-    const acquistata = padella_argentata();
-    if (acquistata === pelle_argentata_applicata) return;
-    pelle_argentata_applicata = acquistata;
-    for (const skin of [padella_in_mano, padella_lanciata?.skin]) {
-      if (!skin) continue;
-      if (acquistata) skin.ph_obj.setTint(TINTA_PADELLA_ARGENTATA);
-      else skin.ph_obj.clearTint();
-    }
-  }
-
-  function danno_padella() {
-    return DANNO_ATTACCO * (1 + (padella_argentata() ? BONUS_DANNO_PADELLA_ARGENTATA : 0));
   }
 
   const padella_in_mano = crea_skin_padella(meg.geometry.x + 34, meg.geometry.y + quota_padella, 40, 1);
@@ -52,7 +31,6 @@ export function crea_abilita_meg(s, {
 
   function aggiorna_skin() {
     if (distrutta) return;
-    aggiorna_skin_argentata();
     padella_in_mano.visibility.hidden = Boolean(padella_lanciata) || padella_nascosta_per_budino;
     const direzione = colpo_melee ? colpo_melee.direzione : direzione_meg;
     const lunghezza = colpo_melee ? semilarghezza_melee * 2 : 40;
@@ -73,6 +51,7 @@ export function crea_abilita_meg(s, {
   function attacca_melee(s) {
     if (padella_lanciata || recupero_melee > 0 || bloccato()) return;
     recupero_melee = COOLDOWN_MELEE;
+    on_azione("melee");
     const attacco = {
       corpo: padella_in_mano,
       direzione: direzione_meg, colpiti: new Set(), restante: DURATA_MELEE,
@@ -144,10 +123,8 @@ export function crea_abilita_meg(s, {
     }
     if (lancio.fase === "ritorno") {
       const mano_x = meg.geometry.x + direzione_meg * 34;
-      const fattore_velocita = 1
-        + (padella_argentata() ? BONUS_VELOCITA_RIENTRO_PADELLA_ARGENTATA : 0);
       const frazione = Math.min(1,
-        delta * fattore_velocita / (recupero_lancio + delta));
+        delta / (recupero_lancio + delta));
       lancio.skin.geometry.x += (mano_x - lancio.skin.geometry.x) * frazione;
       lancio.skin.geometry.y += (meg.geometry.y + quota_padella - lancio.skin.geometry.y) * frazione;
       for (const topo of topi) {
@@ -155,7 +132,7 @@ export function crea_abilita_meg(s, {
         if (Math.abs(topo.corpo.geometry.x - lancio.skin.geometry.x) >= 15 + topo.larghezza / 2
             || Math.abs(topo.corpo.geometry.y - lancio.skin.geometry.y) >= 12 + topo.altezza / 2) continue;
         lancio.colpiti_ritorno.add(topo.id);
-        danneggia(topo, danno_padella() / 2, true);
+        danneggia(topo, DANNO_ATTACCO / 2, true);
       }
     }
     lancio.skin.geometry.angle += lancio.direzione * delta * 0.8;
@@ -165,9 +142,10 @@ export function crea_abilita_meg(s, {
   function lancia_padella(s) {
     if (recupero_lancio > 0 || padella_lanciata || bloccato()) return;
     recupero_lancio = COOLDOWN_LANCIO;
+    on_azione("lancio");
     colpo_melee = null;
     const corpo = PP.shapes.rectangle_add(s, meg.geometry.x + direzione_meg * 30,
-      meg.geometry.y + quota_padella, 30, 24, COLORI.moneta, 0);
+      meg.geometry.y + quota_padella, 30, 24, COLORI.meg, 0);
     PP.physics.add(s, corpo, PP.physics.type.DYNAMIC);
     PP.physics.set_allow_gravity(corpo, false);
     PP.physics.set_velocity_x(corpo, direzione_meg * VELOCITA_PADELLA);
@@ -192,7 +170,7 @@ export function crea_abilita_meg(s, {
         if (!visibile(lancio.corpo)) { attendi_rientro(lancio); return; }
         if (!visibile(topo.corpo)) return;
         lancio.colpiti_andata.add(topo.id);
-        danneggia(topo, danno_padella());
+        danneggia(topo, DANNO_ATTACCO);
       }));
     }
   }
@@ -204,24 +182,27 @@ export function crea_abilita_meg(s, {
     for (const topo of topi) {
       if (topo.vita <= 0 || !colpisce_melee(topo)) continue;
       colpo_melee.colpiti.add(topo.id);
-      danneggia(topo, danno_padella());
+      danneggia(topo, DANNO_ATTACCO);
     }
   }
 
   function colpisci_melee(topo) {
     if (bloccato() || !colpisce_melee(topo)) return false;
     colpo_melee.colpiti.add(topo.id);
-    danneggia(topo, danno_padella());
+    danneggia(topo, DANNO_ATTACCO);
     return true;
   }
 
-  const cooldown_salto = () => COOLDOWN_DOPPIO_SALTO * (stivali_leggeri() ? 0.75 : 1);
+  const cooldown_salto = () => COOLDOWN_DOPPIO_SALTO;
 
   function salta(premuto) {
     const a_terra = PP.physics.is_on_ground(meg);
     if (a_terra) doppio_salto_usato = false;
     if (!premuto) return;
-    if (a_terra) PP.physics.set_velocity_y(meg, -SALTO);
+    if (a_terra) {
+      PP.physics.set_velocity_y(meg, -SALTO);
+      on_azione("salto");
+    }
     else if (!doppio_salto_usato && recupero_salto === 0) {
       doppio_salto_usato = true;
       recupero_salto = cooldown_salto();

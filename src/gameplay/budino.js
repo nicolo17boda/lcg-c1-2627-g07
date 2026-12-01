@@ -109,13 +109,13 @@ export function crea_missione_budino(s, {
     oggetto.ph_obj.setDepth(100);
     return oggetto;
   }
-  fisso(pannello(s, LARGHEZZA - 136, 108, 232, 184, TEMA.pannello, 0.96));
-  fisso(PP.shapes.rectangle_add(s, LARGHEZZA - 250, 108, 4, 184, TEMA.oro, 1));
-  fisso(titolo(s, LARGHEZZA - 136, 37, "Budino di pane", 28));
+  fisso(pannello(s, LARGHEZZA - 204, 108, 232, 184, TEMA.pannello, 0.96));
+  fisso(PP.shapes.rectangle_add(s, LARGHEZZA - 318, 108, 4, 184, TEMA.oro, 1));
+  fisso(titolo(s, LARGHEZZA - 204, 37, "Budino di pane", 28));
   const slots_ingredienti = [];
   const etichette_ingredienti = [];
   const icone_hud = INGREDIENTI.map((ingrediente, indice) => {
-    const x = LARGHEZZA - 210 + indice * 74;
+    const x = LARGHEZZA - 278 + indice * 74;
     const slot = fisso(pannello(s, x, 77, 54, 48, TEMA.legno));
     slots_ingredienti.push(slot);
     etichette_ingredienti.push(fisso(testo(s, x, 113, ingrediente.nome, 12)));
@@ -123,15 +123,15 @@ export function crea_missione_budino(s, {
       .setScrollFactor(0).setDepth(101).setVisible(stato.raccolti.has(ingrediente.id));
     return icona;
   });
-  const slot_budino = fisso(pannello(s, LARGHEZZA - 136,
+  const slot_budino = fisso(pannello(s, LARGHEZZA - 204,
     77, 54, 48, TEMA.legno));
   slot_budino.visibility.hidden = true;
-  const etichetta_budino = fisso(testo(s, LARGHEZZA - 136, 113, "Budino", 12));
+  const etichetta_budino = fisso(testo(s, LARGHEZZA - 204, 113, "Budino", 12));
   etichetta_budino.visibility.hidden = true;
-  const icona_budino = s.add.image(LARGHEZZA - 136, 77, "ricetta-budino-crudo")
+  const icona_budino = s.add.image(LARGHEZZA - 204, 77, "ricetta-budino-crudo")
     .setScrollFactor(0).setDepth(101).setVisible(false);
-  fisso(PP.shapes.rectangle_add(s, LARGHEZZA - 136, 133, 200, 1, TEMA.legno, 0.8));
-  const stato_hud = fisso(testo(s, LARGHEZZA - 136, 164, "", 12));
+  fisso(PP.shapes.rectangle_add(s, LARGHEZZA - 204, 133, 200, 1, TEMA.legno, 0.8));
+  const stato_hud = fisso(testo(s, LARGHEZZA - 204, 164, "", 12));
   stato_hud.ph_obj.setWordWrapWidth(208).setAlign("center");
   let messaggio_precedente;
   function aggiorna_hud() {
@@ -149,7 +149,7 @@ export function crea_missione_budino(s, {
     const messaggio = stato.drago_sconfitto ? "Drago sconfitto!" : stato.cotto
       ? drago ? "Budino pronto · offri al drago" : "Budino pronto"
       : stato.impasto_pronto ? "Ingredienti inseriti · cuoci al forno (zona 4)"
-        : stato.raccolti.size === INGREDIENTI.length ? "Ingredienti pronti · forno dopo il mercato (zona 4)" : "";
+        : stato.raccolti.size === INGREDIENTI.length ? "Ingredienti pronti · forno in zona 4" : "";
     if (messaggio !== messaggio_precedente) {
       PP.shapes.text_change(stato_hud, messaggio);
       messaggio_precedente = messaggio;
@@ -172,7 +172,7 @@ export function crea_missione_budino(s, {
     });
   });
 
-  // Il forno si trova subito dopo il mercato della zona 4.
+  // Il forno si trova all’inizio della zona 4.
   s.add.rectangle(forno_x, suolo - 34, 82, 68, 0x795a49);
   s.add.rectangle(forno_x, suolo - 27, 48, 44, 0x24212b);
   s.add.rectangle(forno_x, suolo - 16, 34, 12, 0xefad50);
