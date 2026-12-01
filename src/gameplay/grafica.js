@@ -1,3 +1,4 @@
+import { TEMA } from "./tema.js";
 import { font as FONT } from "../config.js";
 import { COLORI } from "./config.js";
 
@@ -13,7 +14,7 @@ export function fissa(oggetto) {
 }
 export function testo(s, x, y, contenuto, dimensione) {
   return PP.shapes.text_styled_add(s, x, y, contenuto,
-    dimensione, FONT, "normal", COLORI.testo, null, 0.5, 0.5);
+    dimensione, FONT, "normal", TEMA.pergamena, null, 0.5, 0.5);
 }
 
 export function crea_barra(s, x, y, larghezza, colore = COLORI.meg) {

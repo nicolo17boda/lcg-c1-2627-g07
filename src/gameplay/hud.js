@@ -1,3 +1,4 @@
+import { TEMA, pannello as crea_cornice, titolo as crea_titolo } from "./tema.js";
 import { LARGHEZZA, ALTEZZA } from "../config.js";
 import { COLORI, VITE_MAX } from "./config.js";
 import { testo, fissa, adatta_testo } from "./grafica.js";
@@ -9,17 +10,17 @@ function fissa_hud(elemento, profondita = 100) {
 }
 
 function crea_indicatore_ricarica(s, x, y, icona) {
-  const fondo = PP.shapes.arc_add(s, x, y, 19, 0, 360, false, COLORI.terreno, 0.45);
+  const fondo = PP.shapes.arc_add(s, x, y, 19, 0, 360, false, TEMA.legno, 0.45);
   const angolo_iniziale = -Math.PI / 2;
   const punti_sfondo = [];
   const punti = Array.from({ length: 12 }, (_, indice) => {
     const angolo = angolo_iniziale + indice / 12 * Math.PI * 2;
     const punto_sfondo = PP.shapes.arc_add(s,
       x + Math.cos(angolo) * 24, y + Math.sin(angolo) * 24,
-      2, 0, 360, false, COLORI.terreno, 0.55);
+      2, 0, 360, false, TEMA.legno, 0.55);
     const punto = PP.shapes.arc_add(s,
       x + Math.cos(angolo) * 24, y + Math.sin(angolo) * 24,
-      2, 0, 360, false, COLORI.meg, 1);
+      2, 0, 360, false, TEMA.oro, 1);
     punti_sfondo.push(punto_sfondo);
     return punto;
   });
@@ -70,14 +71,14 @@ export function crea_hud(s, { immagini }) {
   function crea_elementi(s) {
     elementi_hud = [];
     // Risorse, abilità e una riga compatta dedicata alle coordinate.
-    const pannello = PP.shapes.rectangle_add(s, 172, 108,
-      312, 184, COLORI.sfondo, 0.96);
+    const pannello = crea_cornice(s, 172, 108,
+      312, 184, TEMA.pannello, 0.96);
     const accento = PP.shapes.rectangle_add(s, 18, 108,
-      4, 184, COLORI.meg, 1);
+      4, 184, TEMA.oro, 1);
     const separatore = PP.shapes.rectangle_add(s, 174, 42,
-      1, 26, COLORI.terreno, 0.8);
+      1, 26, TEMA.legno, 0.8);
     const divisore = PP.shapes.rectangle_add(s, 174, 68,
-      272, 1, COLORI.terreno, 0.8);
+      272, 1, TEMA.legno, 0.8);
     const titolo = testo(s, LARGHEZZA / 2, 40, "Meg", 22);
     const etichetta_salto = testo(s, 96, 140, "Doppio salto", 13);
     ricarica_salto = crea_indicatore_ricarica(s, 96, 102);
@@ -86,8 +87,8 @@ export function crea_hud(s, { immagini }) {
     elementi_hud.push(pannello, accento, separatore, divisore, titolo,
       etichetta_salto, etichetta_padella,
       ...ricarica_salto.elementi, ...ricarica_padella.elementi);
-    pannello_istruzioni = PP.shapes.rectangle_add(s, 524, 63,
-      1000, 94, COLORI.sfondo, 0.96);
+    pannello_istruzioni = crea_cornice(s, 524, 63,
+      1000, 94, TEMA.pannello, 0.96);
     istruzioni = testo(s, 524, 63,
       "← → / A D  Muovi     Spazio / ↑ / W  Doppio salto\nC  Melee padella    V  Lancio padella    R  Ricomincia    Esc  Pausa", 17);
     fissa_hud(pannello_istruzioni);
@@ -113,7 +114,7 @@ export function crea_hud(s, { immagini }) {
     testo_monete = testo(s, 270, 42, "", 24);
     elementi_hud.push(icona_moneta, testo_monete);
     const divisore_coordinate = PP.shapes.rectangle_add(s, 174, 164,
-      272, 1, COLORI.terreno, 0.8);
+      272, 1, TEMA.legno, 0.8);
     testo_coordinate = testo(s, 172, 182, "", 13);
     elementi_hud.push(divisore_coordinate, testo_coordinate);
     for (const elemento of elementi_hud) fissa_hud(elemento);
@@ -155,11 +156,11 @@ export function crea_hud(s, { immagini }) {
 }
 
 export function crea_game_over(s, ricomincia) {
-  const pannello = PP.shapes.rectangle_add(s, LARGHEZZA / 2, ALTEZZA / 2,
-    560, 260, COLORI.sfondo, 0.96);
-  const titolo = testo(s, LARGHEZZA / 2, ALTEZZA / 2 - 60, "Game Over", 56);
-  const bottone = PP.shapes.rectangle_add(s, LARGHEZZA / 2, ALTEZZA / 2 + 55,
-    240, 64, COLORI.terreno, 1);
+  const pannello = crea_cornice(s, LARGHEZZA / 2, ALTEZZA / 2,
+    560, 260, TEMA.pannello, 0.96);
+  const titolo = crea_titolo(s, LARGHEZZA / 2, ALTEZZA / 2 - 60, "Game Over", 60);
+  const bottone = crea_cornice(s, LARGHEZZA / 2, ALTEZZA / 2 + 55,
+    240, 64, TEMA.legno, 1);
   const etichetta = adatta_testo(
     testo(s, LARGHEZZA / 2, ALTEZZA / 2 + 55, "Ricomincia", 28), 200, 32);
   for (const elemento of [pannello, titolo, bottone, etichetta]) fissa_hud(elemento, 200);

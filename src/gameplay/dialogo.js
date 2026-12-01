@@ -1,5 +1,5 @@
+import { pannello as crea_cornice } from "./tema.js";
 import { LARGHEZZA } from "../config.js";
-import { COLORI } from "./config.js";
 import { testo, fissa } from "./grafica.js";
 
 export function crea_dialogo(s, { battute: BATTUTE, on_apri, on_chiudi }) {
@@ -9,8 +9,7 @@ export function crea_dialogo(s, { battute: BATTUTE, on_apri, on_chiudi }) {
   let pannello_dialogo = [];
   let nome_dialogo, testo_dialogo, invito_dialogo;
   function crea_pannello(s) {
-    const pannello = PP.shapes.rectangle_add(s, LARGHEZZA / 2, 230,
-      1060, 220, COLORI.sfondo, 0.98);
+    const pannello = crea_cornice(s, LARGHEZZA / 2, 230, 1060, 220);
     nome_dialogo = testo(s, LARGHEZZA / 2, 157, "", 30);
     testo_dialogo = testo(s, LARGHEZZA / 2, 225, "", 26);
     invito_dialogo = testo(s, LARGHEZZA / 2, 300, "", 22);

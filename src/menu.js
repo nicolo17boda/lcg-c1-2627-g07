@@ -1,10 +1,9 @@
+import { TEMA, pannello, fondo_medievale } from "./gameplay/tema.js";
 import { adatta_testo } from "./gameplay/grafica.js";
 import { LARGHEZZA, ALTEZZA, font as FONT, font_titolo as FONT_TITOLO } from "./config.js";
 
-const BIANCO = "0xFFFFFF";
-const SFONDI = ["0x17263D", "0x26304A", "0x243C40"];
-const COLORE_BOTTONE = "0x435870";
-const COLORE_STELLE = "0xCEDCEC";
+const BIANCO = TEMA.pergamena;
+const COLORE_BOTTONE = TEMA.legno;
 
 // Per sostituire lo sfondo con un'animazione, inserire qui lo spritesheet
 // e impostare le dimensioni dei fotogrammi, l'ultimo frame e la velocità.
@@ -17,7 +16,6 @@ const ANIMAZIONE_SFONDO = {
 };
 
 let spritesheet_sfondo;
-let stelle = [];
 
 function preload(s) {
   spritesheet_sfondo = null;
@@ -37,7 +35,6 @@ function create(s) {
 }
 
 function crea_sfondo(s) {
-  stelle = [];
   if (spritesheet_sfondo) {
     const sfondo = PP.assets.sprite.add(s, spritesheet_sfondo,
       LARGHEZZA / 2, ALTEZZA / 2, 0.5, 0.5);
@@ -49,16 +46,7 @@ function crea_sfondo(s) {
       0, ANIMAZIONE_SFONDO.ultimo_frame, ANIMAZIONE_SFONDO.fps, -1);
     PP.assets.sprite.animation_play(sfondo, "sfondo_menu");
   } else {
-    const colore = SFONDI[Math.floor(Math.random() * SFONDI.length)];
-    PP.shapes.rectangle_add(s, LARGHEZZA / 2, ALTEZZA / 2,
-      LARGHEZZA, ALTEZZA, colore, 1);
-    for (let i = 0; i < 55; i++) {
-      const stella = PP.shapes.arc_add(s,
-        Math.random() * LARGHEZZA, Math.random() * ALTEZZA,
-        1 + Math.random() * 2, 0, 360, false, COLORE_STELLE,
-        0.25 + Math.random() * 0.5);
-      stelle.push({ forma: stella, velocita: 0.15 + Math.random() * 0.35 });
-    }
+    fondo_medievale(s);
   }
   // Velo per mantenere leggibili titolo e pulsanti anche con sfondi futuri.
   PP.shapes.rectangle_add(s, LARGHEZZA / 2, ALTEZZA / 2,
@@ -66,7 +54,7 @@ function crea_sfondo(s) {
 }
 
 function crea_bottone(s, y, etichetta, azione) {
-  const bottone = PP.shapes.rectangle_add(s, LARGHEZZA / 2, y,
+  const bottone = pannello(s, LARGHEZZA / 2, y,
     280, 76, COLORE_BOTTONE, 1);
   adatta_testo(testo(s, LARGHEZZA / 2, y, etichetta, 30), 232, 38);
   PP.interactive.mouse.add(bottone, "pointerdown", azione);
@@ -83,25 +71,15 @@ function testo(s, x, y, contenuto, dimensione, font = FONT) {
     dimensione, font, "normal", BIANCO, null, 0.5, 0.5);
 }
 
-function update(s) {
-  for (const stella of stelle) {
-    stella.forma.geometry.x += stella.velocita;
-    if (stella.forma.geometry.x > LARGHEZZA + 3) {
-      stella.forma.geometry.x = -3;
-    }
-  }
-}
+function update(s) {}
 
-function destroy(s) {
-  stelle = [];
-}
+function destroy(s) {}
 
 PP.scenes.add("menu", preload, create, update, destroy);
 
 // Schermata provvisoria: sostituire il messaggio con il racconto del gioco.
 function crea_storia(s) {
-  PP.shapes.rectangle_add(s, LARGHEZZA / 2, ALTEZZA / 2,
-    LARGHEZZA, ALTEZZA, SFONDI[0], 1);
+  fondo_medievale(s);
   testo(s, LARGHEZZA / 2, 190, "Storia", 56);
   testo(s, LARGHEZZA / 2, 320, "La storia sarà disponibile prossimamente.", 30);
   crea_bottone(s, 500, "Torna al menu", () => PP.scenes.start("menu"));
@@ -111,8 +89,7 @@ PP.scenes.add("storia", () => {}, crea_storia, () => {}, () => {});
 
 const ORO_CREDITI = "0xE9BD68";
 function crea_crediti(s) {
-  PP.shapes.rectangle_add(s, LARGHEZZA / 2, ALTEZZA / 2,
-    LARGHEZZA, ALTEZZA, "0x080D16", 1);
+  fondo_medievale(s);
 
   function riga(y, contenuto, dimensione, titolo = false, colore = BIANCO) {
     const oggetto = PP.shapes.text_styled_add(s, LARGHEZZA / 2, y,
@@ -121,7 +98,6 @@ function crea_crediti(s) {
     adatta_testo(oggetto, LARGHEZZA - 160, dimensione * 1.5);
   }
 
-  riga(55, "UN GIOCO DEL GRUPPO 07", 18, false, ORO_CREDITI);
   riga(110, "La Mamma", 56, true);
   riga(165, "dell'Ammazzadraghi", 56, true);
   riga(235, "CREATO DA", 18, false, ORO_CREDITI);

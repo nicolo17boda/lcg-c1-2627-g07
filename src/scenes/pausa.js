@@ -1,5 +1,5 @@
+import { TEMA, pannello, titolo } from "../gameplay/tema.js";
 import { LARGHEZZA, ALTEZZA } from "../config.js";
-import { COLORI } from "../gameplay/config.js";
 import { testo, adatta_testo } from "../gameplay/grafica.js";
 
 let esci_al_menu;
@@ -26,12 +26,11 @@ function create(s) {
   esc_rilasciato = false;
   PP.shapes.rectangle_add(s, LARGHEZZA / 2, ALTEZZA / 2,
     LARGHEZZA, ALTEZZA, "0x000000", 0.65);
-  PP.shapes.rectangle_add(s, LARGHEZZA / 2, ALTEZZA / 2,
-    460, 360, COLORI.sfondo, 1);
-  testo(s, LARGHEZZA / 2, 250, "Pausa", 52);
+  pannello(s, LARGHEZZA / 2, ALTEZZA / 2, 460, 360);
+  titolo(s, LARGHEZZA / 2, 250, "Pausa", 56);
   for (const [y, etichetta, esci] of [[355, "Riprendi", false], [455, "Esci", true]]) {
-    const bottone = PP.shapes.rectangle_add(s, LARGHEZZA / 2, y,
-      280, 70, COLORI.terreno, 1);
+    const bottone = pannello(s, LARGHEZZA / 2, y,
+      280, 70, TEMA.legno, 1);
     adatta_testo(testo(s, LARGHEZZA / 2, y, etichetta, 30), 240, 40);
     PP.interactive.mouse.add(bottone, "pointerdown", () => chiudi(esci));
     PP.interactive.mouse.add(bottone, "pointerover", () => { bottone.visibility.alpha = 0.7; });
