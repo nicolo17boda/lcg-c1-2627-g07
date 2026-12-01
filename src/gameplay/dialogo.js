@@ -9,11 +9,11 @@ export function crea_dialogo(s, { battute: BATTUTE, on_apri, on_chiudi }) {
   let pannello_dialogo = [];
   let nome_dialogo, testo_dialogo, invito_dialogo;
   function crea_pannello(s) {
-    const pannello = crea_cornice(s, LARGHEZZA / 2, 230, 1060, 220);
-    nome_dialogo = testo(s, LARGHEZZA / 2, 157, "", 30);
-    testo_dialogo = testo(s, LARGHEZZA / 2, 225, "", 26);
+    const pannello = crea_cornice(s, LARGHEZZA / 2, 280, 1060, 320);
+    nome_dialogo = testo(s, LARGHEZZA / 2, 155, "", 30);
+    testo_dialogo = testo(s, LARGHEZZA / 2, 280, "", 26);
     testo_dialogo.ph_obj.setWordWrapWidth(980).setAlign("center");
-    invito_dialogo = testo(s, LARGHEZZA / 2, 300, "", 22);
+    invito_dialogo = testo(s, LARGHEZZA / 2, 410, "", 22);
     pannello_dialogo = [pannello, nome_dialogo, testo_dialogo, invito_dialogo];
     for (const elemento of pannello_dialogo) {
       fissa(elemento);

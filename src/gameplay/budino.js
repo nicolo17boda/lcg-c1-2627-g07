@@ -9,10 +9,16 @@ export const INGREDIENTI = [
   { id: "uovo", nome: "Uovo", zona: 2 },
 ];
 
+function ingrediente_regalato(config, id) {
+  return id === config.venditrice?.ingrediente
+    || (config.personaggi || []).some(personaggio => personaggio.ingrediente === id);
+}
+
 // Stato della partita, indipendente dagli oggetti ricreati dopo una caduta.
 export function crea_stato_budino(config, casuale = Math.random) {
   const posizioni = INGREDIENTI.map(({ id, zona }) => {
-    if (id === config.venditrice?.ingrediente) return null;
+    if (ingrediente_regalato(config, id)) return null;
+    if (config.posizioni_ingredienti?.[id]) return { ...config.posizioni_ingredienti[id] };
     const limiti = config.zone[zona];
     const candidati = [];
     for (const [inizio, larghezza] of config.terreni) {
@@ -150,7 +156,7 @@ export function crea_missione_budino(s, {
     }
   }
   INGREDIENTI.forEach((ingrediente, indice) => {
-    if (ingrediente.id === config.venditrice?.ingrediente) return;
+    if (ingrediente_regalato(config, ingrediente.id)) return;
     if (stato.raccolti.has(ingrediente.id)) return;
     const { x, y } = stato.posizioni[indice];
     const corpo = PP.shapes.rectangle_add(s, x, y, 44, 50, "0x000000", 0);

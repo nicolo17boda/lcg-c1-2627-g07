@@ -40,7 +40,12 @@ export function registra_livello(config) {
     }
   }
   let istruzioni_visibili = true;
-  let dialogo_finito = false;
+  const dialoghi_finiti = new Set();
+  const personaggi = [
+    ...(config.venditrice ? [{ id: "venditrice", nome: "Venditrice", skin: "index",
+      ...config.venditrice }] : []),
+    ...(config.personaggi || []),
+  ];
   let transizione = false;
   let game_over = false;
   let esc_rilasciato = true;
@@ -118,7 +123,7 @@ export function registra_livello(config) {
       piattaforme: PIATTAFORME,
       immagine: immagini.topo, blocchi: blocchi_solidi, bloccato,
       grandi: topi_grandi, zone_sicure: [config.partenza, ...CHECKPOINT,
-        ...(config.venditrice ? [config.venditrice.x + 130] : [])],
+        ...personaggi.map(personaggio => personaggio.x + 130)],
       on_contatto: topo => tocca_topo(s, topo),
       on_morte: topo => lascia_moneta(s, topo),
     });
@@ -157,22 +162,23 @@ export function registra_livello(config) {
     hud.mostra_istruzioni(istruzioni_visibili);
     aggiorna_hud();
     if (config.mercato) crea_portale_mercato(s);
-    if (config.venditrice) {
-      dialogo = crea_dialogo(s, {
-        battute: config.venditrice.battute,
+    for (const personaggio of personaggi) {
+      const conversazione = crea_dialogo(s, {
+        battute: personaggio.battute,
         on_apri: () => {
+          dialogo = conversazione;
           abilita.sospendi();
           PP.physics.set_velocity_x(meg, 0);
           PP.physics.set_velocity_y(meg, 0);
           PP.physics.set_allow_gravity(meg, false);
         },
         on_chiudi: () => {
-          dialogo_finito = true;
-          missione_budino.ricevi_ingrediente(config.venditrice.ingrediente);
+          dialoghi_finiti.add(personaggio.id);
+          if (personaggio.ingrediente) missione_budino.ricevi_ingrediente(personaggio.ingrediente);
           PP.physics.set_allow_gravity(meg, true);
         },
       });
-      crea_amico(s);
+      crea_amico(s, personaggio, conversazione);
     }
     crea_esplorazione(s);
     stato_budino ??= crea_stato_budino(config);
@@ -243,16 +249,21 @@ export function registra_livello(config) {
     }
   }
 
-  function crea_amico(s) {
-    const altezza_venditrice = 28 * 4;
-    crea_skin_personaggio(s, immagini.index, config.venditrice.x, SUOLO, altezza_venditrice);
-    testo(s, config.venditrice.x, SUOLO - altezza_venditrice - 26, "Venditrice", 24);
-    const zona = rettangolo_fisico(s, config.venditrice.x - 65, SUOLO - 240,
+  function crea_amico(s, personaggio, conversazione) {
+    const altezza = 28 * 4;
+    if (personaggio.skin) {
+      crea_skin_personaggio(s, immagini[personaggio.skin], personaggio.x, SUOLO, altezza);
+    } else {
+      PP.shapes.rectangle_add(s, personaggio.x, SUOLO - altezza / 2,
+        48, altezza, personaggio.colore || COLORI.checkpoint, 1);
+    }
+    testo(s, personaggio.x, SUOLO - altezza - 26, personaggio.nome, 24);
+    const zona = rettangolo_fisico(s, personaggio.x - 65, SUOLO - 240,
       125, 240, COLORI.checkpoint);
     zona.visibility.alpha = 0;
     PP.physics.add_overlap_f(s, meg, zona, () => {
-      if (dialogo_finito || dialogo?.attivo || transizione) return;
-      dialogo.apri();
+      if (dialoghi_finiti.has(personaggio.id) || bloccato()) return;
+      conversazione.apri();
     });
   }
 
@@ -349,7 +360,7 @@ export function registra_livello(config) {
     partenza = config.partenza;
     vite = vite_massime();
     istruzioni_visibili = true;
-    dialogo_finito = false;
+    dialoghi_finiti.clear();
     game_over = false;
     transizione = true;
     PP.scenes.start(nome);
@@ -365,7 +376,7 @@ export function registra_livello(config) {
     partenza = config.partenza;
     vite = vite_massime();
     istruzioni_visibili = true;
-    dialogo_finito = false;
+    dialoghi_finiti.clear();
     PP.scenes.start("crediti");
   }
 
@@ -383,7 +394,7 @@ export function registra_livello(config) {
     partenza = config.partenza;
     vite = vite_massime();
     istruzioni_visibili = true;
-    dialogo_finito = false;
+    dialoghi_finiti.clear();
     transizione = true;
     PP.scenes.start("menu");
   }

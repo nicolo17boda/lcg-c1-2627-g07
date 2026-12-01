@@ -97,6 +97,45 @@ const BATTUTE = [
   ["Venditrice", "Lasciami fare una cosa che ho scelto io. Consideralo un regalo."],
 ];
 
+const BATTUTE_FIGLIA_FATTORE = [
+  ["Meg", "Ciao, di chi è questa fattoria?"],
+  ["Figlia del fattore", "È di mio padre. Io sono sua figlia. Quello che vedete è ciò che resta delle nostre mucche: il drago se le mangia una dopo l'altra."],
+  ["Meg", "Un brutto affare. Anch'io ho a che fare con quel drago, per questo sono in cammino. Devo preparare dei budini di pane e mi mancano ancora degli ingredienti. Per caso avete…"],
+  ["Figlia del fattore", "Qualcosa ci sarà, in fattoria, ma non spetta a me dire cosa si dà e cosa no. Decide mio padre. Io faccio solo quello che mi dice."],
+  ["Meg", "Non mi sembra un lavoro che ti piaccia molto."],
+  ["Figlia del fattore", "Da piccola sognavo di diventare cavaliere e servire la regina. Lo dissi a mio padre e lui me lo vietò. Diceva che i cavalieri sono uomini, che una ragazza deve imparare a occuparsi della casa e della famiglia. Così il mio sogno è rimasto un sogno."],
+  ["Meg", "Ma sei sicura che non saresti stata una brava cavaliere?"],
+  ["Figlia del fattore", "Non mi ha mai dato la possibilità di provarci."],
+  ["Meg", "Allora non è stato il tuo talento a fermarti. È stata la sua decisione."],
+  ["Figlia del fattore", "Non ci avevo mai pensato in questo modo."],
+  ["Meg", "A volte basta qualcuno che ci ricordi che possiamo scegliere."],
+  ["Figlia del fattore", "Forse un giorno avrò il coraggio di inseguire di nuovo il mio sogno."],
+  ["Meg", "Chissà, magari un giorno sarai proprio tu a proteggere la regina."],
+  ["Figlia del fattore", "E magari sarò anche una cavaliere migliore di tanti uomini."],
+  ["Figlia del fattore", "Le cose che cerca le trovate poco più in là. Io non ho visto niente, e voi non avete chiesto niente."],
+];
+
+const BATTUTE_APPRENDISTA = [
+  ["Apprendista", "Il mio maestro aveva riconosciuto il mio talento. Diceva che ero brava, e io credo di esserlo. Ma nessuno mi prende sul serio."],
+  ["Meg", "Allora perché non sei diventata un'ammazzadraghi?"],
+  ["Meg", "Dovresti farti sentire."],
+  ["Apprendista", "Perché nessuno vuole affidarmi una missione. Quando mi presento, ridono. Dicono che una donna non può affrontare un drago. Ci ho provato."],
+  ["Meg", "E tu cosa ne pensi?"],
+  ["Apprendista", "Penso che potrei farcela. Ma a volte mi chiedo se abbiano ragione loro."],
+  ["Meg", "Se il tuo maestro ha riconosciuto il tuo talento, perché dovresti dubitare di te stessa?"],
+  ["Apprendista", "Perché lui era l'unico a crederci."],
+  ["Meg", "Non è necessario che tutti credano in te perché tu possa dimostrare quanto vali."],
+  ["Apprendista", "Forse hai ragione. Ma come posso dimostrarlo, se nessuno mi dà una possibilità?"],
+  ["Meg", "Non lo so. Ma so che non dovresti rinunciare soltanto perché gli altri non riescono a vedere quello che sai fare."],
+  ["Meg", "Sto cercando degli ingredienti per un budino. Devo darlo a un drago."],
+  ["Meg", "Per tenerlo buono, almeno per un po'."],
+  ["Apprendista", "Non è proprio il metodo che mi ha insegnato il mio maestro."],
+  ["Apprendista", "Aspetta, forse ho qualcosa che potrebbe esserti utile…"],
+  ["Meg", "Grazie. E tu continua ad allenarti, io credo in te!"],
+  ["Apprendista", "Lo farò. E un giorno dimostrerò a tutti che il mio maestro aveva ragione."],
+  ["Meg", "Non vedo l'ora di sentirlo raccontare."],
+];
+
 registra_livello({
   nome: "livello", partenza: 110, arrivo: LUNGHEZZA - 70,
   zone: ZONE,
@@ -109,4 +148,11 @@ registra_livello({
   drago_attivo: DRAGO_ATTIVO,
   monete: MONETE_ESPLORAZIONE, pattuglie: PATTUGLIE_TOPI,
   venditrice: { x: 220, battute: BATTUTE, ingrediente: "pane" }, mercato: true,
+  personaggi: [
+    { id: "figlia-fattore", nome: "Figlia del fattore", x: 5220,
+      colore: "0x96B37B", battute: BATTUTE_FIGLIA_FATTORE },
+    { id: "apprendista", nome: "Apprendista", x: 10220,
+      colore: "0xB59AE8", battute: BATTUTE_APPRENDISTA, ingrediente: "uovo" },
+  ],
+  posizioni_ingredienti: { latte: { x: 5430, y: SUOLO - 30 } },
 });
