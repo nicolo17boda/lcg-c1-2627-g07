@@ -1,7 +1,7 @@
 import { TEMA, pannello as crea_cornice, titolo as crea_titolo } from "./tema.js";
 import { LARGHEZZA, ALTEZZA } from "../config.js";
-import { PASSI_TUTORIAL } from "./tutorial.js?v=tutorial-2";
-import { VITE_MAX } from "./config.js?v=tutorial-2";
+import { PASSI_TUTORIAL } from "./tutorial.js?v=checkpoint-1";
+import { VITE_MAX } from "./config.js?v=checkpoint-1";
 import { testo, fissa, adatta_testo } from "./grafica.js";
 
 // Una profondità esplicita mantiene l’HUD sopra gli oggetti creati anche in seguito.
@@ -141,20 +141,32 @@ export function crea_hud(s, { immagini, on_comandi }) {
   };
 }
 
-export function crea_game_over(s, ricomincia) {
-  const pannello = crea_cornice(s, LARGHEZZA / 2, ALTEZZA / 2,
-    560, 260, TEMA.pannello, 0.96);
-  const titolo = crea_titolo(s, LARGHEZZA / 2, ALTEZZA / 2 - 60, "Game Over", 60);
-  const bottone = crea_cornice(s, LARGHEZZA / 2, ALTEZZA / 2 + 55,
-    240, 64, TEMA.legno, 1);
-  const etichetta = adatta_testo(
-    testo(s, LARGHEZZA / 2, ALTEZZA / 2 + 55, "Ricomincia", 28), 200, 32);
-  for (const elemento of [pannello, titolo, bottone, etichetta]) fissa_hud(elemento, 200);
-  PP.interactive.mouse.add(bottone, "pointerdown", ricomincia);
-  PP.interactive.mouse.add(bottone, "pointerover", () => {
-    bottone.visibility.alpha = 0.7;
-  });
-  PP.interactive.mouse.add(bottone, "pointerout", () => {
-    bottone.visibility.alpha = 1;
-  });
+export function crea_schermata_sconfitta(s, { vite, riprendi, ricomincia }) {
+  const centro_x = LARGHEZZA / 2;
+  const centro_y = ALTEZZA / 2;
+  const sfondo = PP.shapes.rectangle_add(s, centro_x, centro_y,
+    LARGHEZZA, ALTEZZA, "0x000000", 0.65);
+  const pannello = crea_cornice(s, centro_x, centro_y, 720, 370, TEMA.pannello, 0.98);
+  const titolo = crea_titolo(s, centro_x, centro_y - 125,
+    vite > 0 ? "Hai perso una vita" : "Game Over", 52);
+  const descrizione = testo(s, centro_x, centro_y - 65,
+    vite > 0 ? `Vite rimaste: ${vite}` : "Hai esaurito le vite. Ricomincia una nuova partita.", 20);
+  for (const elemento of [sfondo, pannello, titolo, descrizione]) fissa_hud(elemento, 300);
+  const opzioni = vite > 0
+    ? [[centro_y + 15, "Riprendi dal checkpoint", riprendi],
+      [centro_y + 105, "Ricomincia", ricomincia]]
+    : [[centro_y + 65, "Ricomincia", ricomincia]];
+  let scelta = false;
+  for (const [y, nome, azione] of opzioni) {
+    const bottone = crea_cornice(s, centro_x, y, 560, 66, TEMA.legno);
+    const etichetta = adatta_testo(testo(s, centro_x, y, nome, 26), 520, 40);
+    for (const elemento of [bottone, etichetta]) fissa_hud(elemento, 301);
+    PP.interactive.mouse.add(bottone, "pointerdown", () => {
+      if (scelta) return;
+      scelta = true;
+      azione();
+    });
+    PP.interactive.mouse.add(bottone, "pointerover", () => { bottone.visibility.alpha = 0.7; });
+    PP.interactive.mouse.add(bottone, "pointerout", () => { bottone.visibility.alpha = 1; });
+  }
 }

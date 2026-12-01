@@ -1,7 +1,7 @@
 import {LARGHEZZA, ALTEZZA, font as FONT, font_titolo as FONT_TITOLO} from "./config.js";
 import "./menu.js";
-import "./scenes/livello.js?v=tutorial-2";
-import { registra_comandi } from "./scenes/comandi.js";
+import "./scenes/livello.js?v=checkpoint-1";
+import { registra_comandi } from "./scenes/comandi.js?v=checkpoint-1";
 import { registra_pausa } from "./scenes/pausa.js";
 
 registra_pausa();

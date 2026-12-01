@@ -1,4 +1,4 @@
-import { A_MEG, VITA_TOPO, DANNO_ATTACCO } from "./config.js?v=tutorial-2";
+import { A_MEG, VITA_TOPO, DANNO_ATTACCO } from "./config.js?v=checkpoint-1";
 
 const ALTEZZA = A_MEG + 12;
 const LARGHEZZA = 44;

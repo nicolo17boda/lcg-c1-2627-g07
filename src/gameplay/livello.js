@@ -1,17 +1,17 @@
-import { crea_stato_budino, crea_missione_budino } from "./budino.js?v=tutorial-2";
+import { crea_stato_budino, crea_missione_budino } from "./budino.js?v=checkpoint-1";
 import { LARGHEZZA, ALTEZZA } from "../config.js";
-import { L_MEG, A_MEG, RIMBALZO_TOPO, VITE_MAX, COLORI } from "./config.js?v=tutorial-2";
+import { L_MEG, A_MEG, RIMBALZO_TOPO, VITE_MAX, COLORI } from "./config.js?v=checkpoint-1";
 import { rettangolo_fisico, fissa, testo } from "./grafica.js";
 import { crea_elfi } from "./elfi.js";
 import { crea_arcieri } from "./arcieri.js?v=arcieri-1";
-import { crea_abilita_meg } from "./abilita_meg.js?v=tutorial-2";
-import { crea_nemici, scegli_topi_grandi } from "./nemici.js?v=tutorial-2";
+import { crea_abilita_meg } from "./abilita_meg.js?v=checkpoint-1";
+import { crea_nemici, scegli_topi_grandi } from "./nemici.js?v=checkpoint-1";
 import { crea_dialogo } from "./dialogo.js";
-import { crea_hud, crea_game_over } from "./hud.js?v=tutorial-2";
+import { crea_hud, crea_schermata_sconfitta } from "./hud.js?v=checkpoint-1";
 import { prepara_skin_terreni, disegna_terreno } from "./terreni.js?v=terreno-zona1-2";
 import { crea_skin_personaggio } from "./personaggi.js";
-import { crea_stato_tutorial } from "./tutorial.js?v=tutorial-2";
-import { apri_comandi } from "../scenes/comandi.js";
+import { crea_stato_tutorial } from "./tutorial.js?v=checkpoint-1";
+import { apri_comandi } from "../scenes/comandi.js?v=checkpoint-1";
 import { apri_pausa } from "../scenes/pausa.js";
 
 // Ogni chiamata registra una scena con stato indipendente. Solo questi progressi
@@ -54,6 +54,7 @@ export function registra_livello(config) {
     }
   }
   function create(s) {
+    s.physics.world.resume();
     esc_rilasciato = false;
     transizione = false;
     game_over = false;
@@ -96,7 +97,7 @@ export function registra_livello(config) {
         18, 90, COLORI.checkpoint);
       segnale.visibility.alpha = x <= partenza ? 1 : 0.45;
       PP.physics.add_overlap_f(s, meg, segnale, () => {
-        if (x > partenza) {
+        if (!bloccato() && x > partenza) {
           partenza = x;
           segnale.visibility.alpha = 1;
         }
@@ -310,18 +311,22 @@ export function registra_livello(config) {
     if (transizione || game_over) return;
     abilita.termina();
     vite -= 1;
-    if (vite === 0) {
-      azzera_esplorazione();
-      game_over = true;
-      PP.physics.set_velocity_x(meg, 0);
-      PP.physics.set_velocity_y(meg, 0);
-      PP.physics.set_allow_gravity(meg, false);
-      aggiorna_hud();
-      crea_game_over(s, ricomincia);
-      return;
-    }
-    transizione = true;
-    PP.scenes.start(nome);
+    game_over = true;
+    if (vite === 0) azzera_esplorazione();
+    PP.physics.set_velocity_x(meg, 0);
+    PP.physics.set_velocity_y(meg, 0);
+    PP.physics.set_allow_gravity(meg, false);
+    s.physics.world.pause();
+    aggiorna_hud();
+    crea_schermata_sconfitta(s, {
+      vite,
+      riprendi: () => {
+        if (transizione || vite <= 0) return;
+        transizione = true;
+        PP.scenes.start(nome);
+      },
+      ricomincia,
+    });
   }
 
   function ricomincia() {
@@ -350,7 +355,7 @@ export function registra_livello(config) {
   }
 
   function pausa() {
-    if (transizione || PP.scenes.in_overlay_mode) return;
+    if (transizione || game_over || PP.scenes.in_overlay_mode) return;
     esc_rilasciato = false;
     apri_pausa(torna_menu);
   }
@@ -397,7 +402,6 @@ export function registra_livello(config) {
     const tasti = PP.key_codes;
     const premuto = tasto => PP.interactive.kb.is_key_down(s, tasto);
     const appena = tasto => PP.interactive.kb.is_key_just_down(s, tasto);
-    if (appena(tasti.R)) { ricomincia(); return; }
     if (dialogo?.attivo) { dialogo.aggiorna(); return; }
     tutorial.posizione(meg.geometry.x, PP.physics.is_on_ground(meg));
     const passo = tutorial.passo;

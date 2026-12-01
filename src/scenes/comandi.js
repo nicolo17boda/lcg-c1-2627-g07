@@ -29,7 +29,6 @@ export function registra_comandi() {
       "V  ·  Lancia la padella",
       "E  ·  Usa il forno / offri il budino al drago",
       "Spazio  ·  Continua o chiudi un dialogo",
-      "R  ·  Ricomincia dall'inizio",
       "Esc  ·  Pausa / chiudi questa pagina",
     ];
     righe.forEach((riga, i) => testo(s, LARGHEZZA / 2, 175 + i * 48, riga, 20));

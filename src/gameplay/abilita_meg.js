@@ -1,7 +1,7 @@
 import { LARGHEZZA, ALTEZZA } from "../config.js";
 import { A_MEG, VELOCITA, SALTO, COOLDOWN_DOPPIO_SALTO,
   COOLDOWN_LANCIO, COOLDOWN_MELEE, DURATA_MELEE, VELOCITA_PADELLA,
-  DURATA_RIENTRO_PADELLA, DANNO_ATTACCO, COLORI } from "./config.js?v=tutorial-2";
+  DURATA_RIENTRO_PADELLA, DANNO_ATTACCO, COLORI } from "./config.js?v=checkpoint-1";
 
 export function crea_abilita_meg(s, {
   meg, topi, ostacoli, bloccato, danneggia, immagine_padella, on_azione = () => {},

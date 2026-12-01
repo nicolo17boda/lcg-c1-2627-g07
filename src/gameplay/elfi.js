@@ -1,4 +1,4 @@
-import { DANNO_ATTACCO } from "./config.js?v=tutorial-2";
+import { DANNO_ATTACCO } from "./config.js?v=checkpoint-1";
 
 const LARGHEZZA = 28;
 const ALTEZZA = 36;

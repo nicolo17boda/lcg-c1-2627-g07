@@ -1,4 +1,4 @@
-import { registra_livello } from "../gameplay/livello.js?v=tutorial-2";
+import { registra_livello } from "../gameplay/livello.js?v=checkpoint-1";
 
 // Un unico livello continuo: ogni zona occupa 5.000 px.
 const LUNGHEZZA_ZONA = 5000;
