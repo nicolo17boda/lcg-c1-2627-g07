@@ -258,8 +258,8 @@ export function crea_missione_budino(s, {
   function aggiorna(delta = 1000 / PP.game.get_physics_fps(s)) {
     aggiorna_hud();
     for (const segreto of segreti) {
-      const vicino = Math.abs(meg.geometry.x - segreto.x) < 150
-        && Math.abs(meg.geometry.y - segreto.y) < 120;
+      const vicino = Math.abs(meg.geometry.x - segreto.x) < 70
+        && Math.abs(meg.geometry.y - segreto.y) < 40;
       segreto.nome.visibility.hidden = !vicino;
       segreto.icona.setAlpha(vicino ? 1 : 0.35);
       segreto.nascondiglio.setAlpha(vicino ? 0.25 : 1);
