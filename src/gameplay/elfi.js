@@ -1,3 +1,4 @@
+import { crea_skin_elfo } from "./skin_nemici.js";
 import { DANNO_ATTACCO } from "./config.js?v=checkpoint-1";
 
 const LARGHEZZA = 28;
@@ -7,7 +8,7 @@ const SALTO = 700;
 const INTERVALLO_SALTO = 1600;
 const PORTATA = 550;
 
-// Blocchi verdi provvisori: piccoli nemici che pattugliano e saltano vicino a Meg.
+// Piccoli elfi dei rovi: pattugliano e saltano vicino a Meg.
 export function crea_elfi(s, { meg, pattuglie, suolo, blocchi, bloccato,
   on_contatto, on_morte }) {
   const elenco = pattuglie.map(([minimo, massimo], indice) => {
@@ -16,8 +17,11 @@ export function crea_elfi(s, { meg, pattuglie, suolo, blocchi, bloccato,
     PP.physics.add(s, corpo, PP.physics.type.DYNAMIC);
     PP.physics.set_collision_rectangle(corpo, LARGHEZZA, ALTEZZA, 0, 0);
     for (const blocco of blocchi) PP.physics.add_collider(s, corpo, blocco);
+    corpo.visibility.alpha = 0;
+    const skin = crea_skin_elfo(s, corpo, ALTEZZA);
+    skin.setFlipX(Boolean(indice % 2));
     const elfo = {
-      id: "elfo-" + indice, tipo: "elfo", corpo,
+      id: "elfo-" + indice, tipo: "elfo", corpo, skin,
       larghezza: LARGHEZZA, altezza: ALTEZZA, grande: false,
       vita: 1, vita_max: 1, immune: 0, minimo, massimo,
       direzione: indice % 2 ? -1 : 1, recupero: 600 + indice * 200,
@@ -30,15 +34,17 @@ export function crea_elfi(s, { meg, pattuglie, suolo, blocchi, bloccato,
     const fermo = bloccato();
     for (const elfo of elenco) {
       if (elfo.vita <= 0) continue;
+      elfo.skin.setPosition(elfo.corpo.geometry.x, elfo.corpo.geometry.y + ALTEZZA / 2);
       if (fermo) {
         PP.physics.set_velocity_x(elfo.corpo, 0);
         continue;
       }
       elfo.immune = Math.max(0, elfo.immune - delta);
-      elfo.corpo.visibility.alpha = elfo.immune ? 0.5 : 1;
+      elfo.skin.setAlpha(elfo.immune ? 0.5 : 1);
       const x = elfo.corpo.geometry.x;
       if (x >= elfo.massimo) elfo.direzione = -1;
       else if (x <= elfo.minimo) elfo.direzione = 1;
+      elfo.skin.setFlipX(elfo.direzione < 0);
       PP.physics.set_velocity_x(elfo.corpo, elfo.direzione * VELOCITA);
       elfo.recupero = Math.max(0, elfo.recupero - delta);
       if (elfo.recupero === 0 && Math.abs(meg.geometry.x - x) <= PORTATA
@@ -55,6 +61,7 @@ export function crea_elfi(s, { meg, pattuglie, suolo, blocchi, bloccato,
     if (elfo.vita === 0) {
       on_morte(elfo);
       PP.shapes.destroy(elfo.corpo);
+      elfo.skin.destroy();
     } else elfo.immune = 250;
   }
 

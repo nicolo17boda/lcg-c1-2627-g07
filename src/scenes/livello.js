@@ -18,46 +18,55 @@ const TERRENI = [
   [5000, 1100], [6320, 1000], [7580, 1000], [8840, 1160],
   ...ZONE.slice(2).map(zona => [zona.inizio, zona.fine - zona.inizio]),
 ];
-// Percorso basso: salti brevi alternati a terrazze su cui recuperare il doppio salto.
+// Piattaforme spesse 24 px: quota massima 430, così sotto restano almeno
+// 166 px per Meg (108 px) e 58 px di margine sul percorso a terra.
 // Le deviazioni segrete salgono a gradini e chiedono di tornare verso sinistra.
 const PIATTAFORME = [
   // Zona 1: ponti sui vuoti e primo percorso segreto sopra la fattoria.
-  [930, 400, 220], [1248, 490, 180],
+  [930, 400, 220], [1248, 430, 180],
   [1864, 400, 220],
-  [2200, 490, 150], [2410, 360, 140], [2220, 210, 120],
-  [2656, 490, 220], [3110, 450, 160], [3468, 490, 220],
-  [3970, 490, 150], [4200, 370, 160], [4440, 450, 150], [4672, 490, 220],
+  [2740, 430, 180], [2410, 350, 240], [2220, 350, 190], [2220, 150, 210],
+  [3110, 430, 160], [3468, 430, 220],
+  [4050, 430, 150], [3970, 220, 180], [4200, 370, 240], [4440, 430, 150], [4672, 430, 220],
   // Zona 2: terrazze alternate e una deviazione di ritorno sopra il sentiero.
-  [5808, 490, 150], [6110, 400, 220],
-  [6600, 490, 150], [6820, 360, 140], [6640, 210, 120],
-  [7160, 450, 160], [7420, 490, 180], [7921, 380, 220],
-  [8260, 490, 150], [8490, 370, 150], [8740, 470, 160],
-  [9090, 490, 150], [9370, 380, 220], [9778, 490, 180],
+  [5808, 430, 150], [6110, 400, 260],
+  [7280, 430, 180], [6820, 350, 240], [6640, 350, 180], [6640, 150, 210],
+  [7000, 160, 190], [7921, 380, 220],
+  [8260, 430, 150], [8490, 370, 260], [8810, 430, 160],
+  [9090, 430, 150], [9120, 220, 180], [9370, 380, 220], [9778, 430, 180],
   // Zona 3: archi di salto sopra gli elfi; l'aroma premia l'esplorazione in alto.
-  [10440, 490, 160], [10670, 370, 160], [10900, 450, 180],
-  [11500, 490, 150], [11720, 360, 140], [11540, 210, 120],
-  [12380, 490, 160], [12610, 370, 160], [12850, 450, 180],
-  [13480, 490, 160], [13710, 370, 160], [13960, 450, 180],
-  [14540, 490, 180],
+  [10440, 430, 160], [10670, 370, 160], [10900, 430, 180],
+  [12020, 430, 150], [11720, 350, 240], [11540, 350, 180], [11540, 150, 210],
+  [12380, 430, 160], [12370, 220, 200], [12610, 370, 160], [12850, 430, 180],
+  [13480, 430, 160], [13480, 210, 200], [13710, 370, 160], [13960, 430, 180],
+  [14540, 430, 180],
   // Zona 4: salite e discese più scorrevoli prima dell'incontro col drago.
-  [15500, 490, 180], [15740, 370, 160], [15980, 450, 180],
-  [16420, 490, 180], [16660, 370, 160], [16900, 450, 180],
-  [17300, 490, 180], [17540, 370, 160], [17780, 490, 200],
+  [15500, 430, 180], [15500, 210, 200], [15740, 370, 160], [15980, 430, 180],
+  [16420, 430, 180], [16420, 220, 200], [16660, 370, 160], [16900, 430, 180],
+  [17300, 430, 180], [17300, 210, 200], [17540, 370, 160], [17780, 430, 200],
 ];
 
 const ARCIERI = [
-  [5620], [8031, 380], [9480, 380],
+  // Lato destro delle terrazze: spazio di atterraggio a sinistra.
+  // Il terzo presidia il percorso alto, aggirabile passando sotto.
+  [5910, 430], [8080, 380], [9250, 220],
 ];
 const PATTUGLIE_ELFI = [
-  [10500, 11000], [12480, 13000], [13900, 14400],
+  // Radure senza soffitti bassi, lontane da dialoghi, nicchie e checkpoint.
+  [11160, 11320], [13100, 13320], [14220, 14440],
 ];
 const DRAGO_ATTIVO = true;
 const CHECKPOINT = [2060, 4969, 7060, 9960, 12060, 14960, 17060,];
 const PATTUGLIE_TOPI = [
   [1360, 1560, { velocita: 0.65 }],
   [3100, 3240, { velocita: 0.7 }],
-  [980, 1100, { quota: 400, velocita: 0.55 }],
-  [1920, 2020, { quota: 400, velocita: 0.45 }],
+  [4260, 4380, { quota: 370, velocita: 0.45 }],
+];
+// Nicchie aperte a destra: 176 px liberi, con 68 px sopra la testa di Meg.
+const NICCHIE = [
+  [2220, 174, 18, 176],
+  [6640, 174, 18, 176],
+  [11540, 174, 18, 176],
 ];
 const SOFFITTI = [];
 const BATTUTE = [
@@ -128,6 +137,7 @@ registra_livello({
   skin_terreni: "zona1",
   lunghezza: LUNGHEZZA, suolo: SUOLO,
   terreni: TERRENI, piattaforme: PIATTAFORME, soffitti: SOFFITTI,
+  nicchie: NICCHIE,
   checkpoint: CHECKPOINT,
   arcieri: ARCIERI,
   elfi: PATTUGLIE_ELFI,
@@ -142,8 +152,8 @@ registra_livello({
   ],
   posizioni_ingredienti: {
     latte: { x: 5430, y: SUOLO - 30 },
-    miele: { x: 2280, y: 180, segreto: true },
-    cacao: { x: 6700, y: 180, segreto: true },
-    peperoncino: { x: 11600, y: 180, segreto: true },
+    miele: { x: 2275, y: 320, segreto: true },
+    cacao: { x: 6695, y: 320, segreto: true },
+    peperoncino: { x: 11595, y: 320, segreto: true },
   },
 });

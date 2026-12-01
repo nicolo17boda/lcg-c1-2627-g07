@@ -1,3 +1,4 @@
+import { crea_skin_arciere } from "./skin_nemici.js";
 import { A_MEG, VITA_TOPO, DANNO_ATTACCO } from "./config.js?v=checkpoint-1";
 
 const ALTEZZA = A_MEG + 12;
@@ -8,8 +9,6 @@ const PORTATA = 650;
 const VELOCITA_FRECCIA = 360;
 const VITA_ARCIERE = VITA_TOPO * 4;
 
-const COLORE_ARCIERE = 0x808080;
-
 export function crea_arcieri(s, { meg, postazioni, suolo, blocchi, bloccato,
   on_contatto, on_morte, on_freccia }) {
   const frecce = new Set();
@@ -17,8 +16,10 @@ export function crea_arcieri(s, { meg, postazioni, suolo, blocchi, bloccato,
     const corpo = PP.shapes.rectangle_add(s, x, quota - ALTEZZA / 2,
       LARGHEZZA, ALTEZZA, "0x808080", 1);
     PP.physics.add(s, corpo, PP.physics.type.STATIC);
+    corpo.visibility.alpha = 0;
+    const skin = crea_skin_arciere(s, corpo, ALTEZZA);
     const nemico = {
-      id: "arciere-" + indice, tipo: "arciere", corpo,
+      id: "arciere-" + indice, tipo: "arciere", corpo, skin,
       larghezza: LARGHEZZA, altezza: ALTEZZA, grande: true,
       vita: VITA_ARCIERE, vita_max: VITA_ARCIERE, immune: 0,
       recupero: INTERVALLO, direzione: -1,
@@ -69,17 +70,18 @@ export function crea_arcieri(s, { meg, postazioni, suolo, blocchi, bloccato,
     for (const nemico of elenco) {
       if (nemico.vita <= 0) continue;
       nemico.immune = Math.max(0, nemico.immune - delta);
-      nemico.corpo.visibility.alpha = nemico.immune ? 0.5 : 1;
+      nemico.skin.setAlpha(nemico.immune ? 0.5 : 1);
       const dx = meg.geometry.x - nemico.corpo.geometry.x;
-      if (Math.abs(dx) > PORTATA || meg.geometry.x < 5000 || meg.geometry.x >= 10000) {
+      if (Math.abs(dx) > PORTATA) {
         nemico.recupero = INTERVALLO;
-        nemico.corpo.ph_obj.setFillStyle(COLORE_ARCIERE);
+        nemico.skin.clearTint();
         continue;
       }
       nemico.direzione = dx < 0 ? -1 : 1;
+      nemico.skin.setFlipX(nemico.direzione < 0);
       nemico.recupero -= delta;
-      if (nemico.recupero <= PREAVVISO) nemico.corpo.ph_obj.setFillStyle(0xffd58a);
-      else nemico.corpo.ph_obj.setFillStyle(COLORE_ARCIERE);
+      if (nemico.recupero <= PREAVVISO) nemico.skin.setTint(0xffd58a);
+      else nemico.skin.clearTint();
       if (nemico.recupero <= 0) {
         spara(nemico);
         nemico.recupero = INTERVALLO;
@@ -93,6 +95,7 @@ export function crea_arcieri(s, { meg, postazioni, suolo, blocchi, bloccato,
     if (nemico.vita === 0) {
       on_morte(nemico);
       PP.shapes.destroy(nemico.corpo);
+      nemico.skin.destroy();
     } else nemico.immune = 250;
   }
 

@@ -81,6 +81,9 @@ export function registra_livello(config) {
     for (const [x, y, larghezza] of PIATTAFORME) {
       crea_blocco(s, x, y, larghezza, 24, skin_terreni.piattaforma);
     }
+    for (const [x, y, larghezza, altezza] of config.nicchie || []) {
+      crea_blocco(s, x, y, larghezza, altezza, skin_terreni.piattaforma);
+    }
     for (const [x, larghezza] of SOFFITTI) {
       crea_blocco(s, x, -400, larghezza, SUOLO + 190, skin_terreni.roccia);
     }

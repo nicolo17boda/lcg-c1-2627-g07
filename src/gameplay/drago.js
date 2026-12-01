@@ -1,7 +1,7 @@
 import { testo } from "./grafica.js";
 
 const INTERVALLO_FUOCO = 3500;
-const PORTATA_FUOCO = 1600;
+const PORTATA_FUOCO = 2000;
 const VELOCITA_FUOCO = 500;
 const VELOCITA_BUDINO = 620;
 const RAGGIO_INTERAZIONE = 450;
@@ -52,7 +52,7 @@ export function crea_drago(s, {
     skin.fillStyle(0xffe39a).fillCircle(-5, 0, 5);
     skin.fillStyle(0xff7a31).fillTriangle(10, -8, 25, 0, 10, 8);
     skin.setPosition(x, y).setScale(direzione < 0 ? 1 : -1, 1);
-    const palla = { corpo, skin, direzione, restante: 3000, collisioni: [] };
+    const palla = { corpo, skin, direzione, restante: 4000, collisioni: [] };
     palle_fuoco.add(palla);
     for (const blocco of blocchi) {
       palla.collisioni.push(PP.physics.add_collider_f(s, corpo, blocco,
