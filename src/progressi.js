@@ -62,3 +62,9 @@ export function acquista_cuore_dorato() {
 export function acquista_stivali_leggeri() {
   return acquista_bonus("stivali_leggeri", COSTO_STIVALI_LEGGERI);
 }
+
+export function azzera_potenziamenti() {
+  for (const chiave of ["padella_argentata", "cuore_dorato", "stivali_leggeri"]) {
+    PP.game_state.set_variable(chiave, false);
+  }
+}

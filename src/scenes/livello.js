@@ -45,6 +45,9 @@ const PIATTAFORME = [
 const ARCIERI = [
   [5620], [8031, 300], [9480, 324],
 ];
+const PATTUGLIE_ELFI = [
+  [10500, 11000], [12480, 13000], [13900, 14400],
+];
 const DRAGO_ATTIVO = true;
 const CHECKPOINT = [2060, 4969, 7060, 9960, 12060, 14960, 17060,];
 const PATTUGLIE_TOPI = [
@@ -86,6 +89,7 @@ registra_livello({
   terreni: TERRENI, piattaforme: PIATTAFORME, soffitti: SOFFITTI,
   checkpoint: CHECKPOINT, reliquie: RELIQUIE,
   arcieri: ARCIERI,
+  elfi: PATTUGLIE_ELFI,
   drago_attivo: DRAGO_ATTIVO,
   monete: MONETE_ESPLORAZIONE, pattuglie: PATTUGLIE_TOPI,
   venditrice: { x: 220, battute: BATTUTE }, mercato: true,

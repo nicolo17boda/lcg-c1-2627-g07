@@ -1,10 +1,11 @@
 import { testo } from "./grafica.js";
 
-const INTERVALLO_FUOCO = 2200;
+const INTERVALLO_FUOCO = 3500;
 const PORTATA_FUOCO = 1600;
 const VELOCITA_FUOCO = 500;
 const VELOCITA_BUDINO = 620;
-const RAGGIO_INTERAZIONE = 220;
+const RAGGIO_INTERAZIONE = 450;
+const TOLLERANZA_VERTICALE_LANCIO = 160;
 
 export function crea_drago(s, {
   config, meg, stato, blocchi, bloccato, on_colpito, on_lancia_budino,
@@ -93,7 +94,7 @@ export function crea_drago(s, {
 
   function aggiorna(delta, premuto = false) {
     const vicino = Math.abs(meg.geometry.x - drago_x) < RAGGIO_INTERAZIONE
-      && Math.abs(meg.geometry.y - (suolo - 54)) < 110;
+      && Math.abs(meg.geometry.y - (suolo - 54)) < TOLLERANZA_VERTICALE_LANCIO;
     if (!bloccato() && vicino && premuto && stato.cotto
         && !stato.drago_sconfitto && !budino_lanciato) lancia_budino();
     if (stato.drago_sconfitto && !mostrato_sconfitto) {

@@ -2,10 +2,11 @@ import { crea_stato_budino, crea_missione_budino } from "./budino.js?v=budino-la
 import { LARGHEZZA, ALTEZZA } from "../config.js";
 import {
   aggiungi_moneta, monete_totali, padella_argentata_acquistata, rimuovi_monete,
-  cuore_dorato_acquistato, stivali_leggeri_acquistati,
+  cuore_dorato_acquistato, stivali_leggeri_acquistati, azzera_potenziamenti,
 } from "../progressi.js?v=padella-argentata-1";
 import { L_MEG, A_MEG, DIMENSIONE_MONETA, RIMBALZO_TOPO, VITE_MAX, COLORI } from "./config.js";
 import { rettangolo_fisico, fissa, testo } from "./grafica.js";
+import { crea_elfi } from "./elfi.js";
 import { crea_arcieri } from "./arcieri.js?v=arcieri-1";
 import { crea_abilita_meg } from "./abilita_meg.js?v=budino-lancio-2";
 import { crea_nemici, scegli_topi_grandi } from "./nemici.js";
@@ -126,12 +127,22 @@ export function registra_livello(config) {
       bloccato, on_contatto: nemico => tocca_topo(s, nemico),
       on_morte: nemico => lascia_moneta(s, nemico), on_freccia: () => riprova(s),
     });
+    const elfi = crea_elfi(s, {
+      meg, pattuglie: config.elfi || [], suolo: SUOLO, blocchi: blocchi_solidi,
+      bloccato, on_contatto: nemico => tocca_topo(s, nemico),
+      on_morte: nemico => lascia_moneta(s, nemico),
+    });
     const topi = nemici;
     nemici = {
-      elenco: [...topi.elenco, ...arcieri.elenco],
-      aggiorna: topi.aggiorna,
+      elenco: [...topi.elenco, ...arcieri.elenco, ...elfi.elenco],
+      aggiorna: () => {
+        topi.aggiorna();
+        elfi.aggiorna(1000 / PP.game.get_physics_fps(s));
+      },
       danneggia: (nemico, ...argomenti) => nemico.tipo === "arciere"
-        ? arcieri.danneggia(nemico, ...argomenti) : topi.danneggia(nemico, ...argomenti),
+        ? arcieri.danneggia(nemico, ...argomenti)
+        : nemico.tipo === "elfo" ? elfi.danneggia(nemico, ...argomenti)
+        : topi.danneggia(nemico, ...argomenti),
     };
     PP.camera.set_bounds(s, 0, 0, LUNGHEZZA, ALTEZZA);
     PP.camera.start_follow(s, meg, -180, 0);
@@ -313,6 +324,8 @@ export function registra_livello(config) {
     abilita.termina();
     vite -= 1;
     if (vite === 0) {
+      azzera_potenziamenti();
+      cuore_dorato_applicato = false;
       perdi_monete_tentativo();
       azzera_esplorazione();
       game_over = true;

@@ -22,7 +22,8 @@ export function crea_stato_budino(config, casuale = Math.random) {
           (!opzioni?.quota || opzioni.quota === config.suolo) && x >= sx - 100 && x <= dx + 100);
         const arciere = (config.arcieri || []).some(([ax, quota]) =>
           (!quota || quota === config.suolo) && Math.abs(x - ax) < 160);
-        if (!pericolo && !topo && !arciere) candidati.push(x);
+        const elfo = (config.elfi || []).some(([sx, dx]) => x >= sx - 100 && x <= dx + 100);
+        if (!pericolo && !topo && !arciere && !elfo) candidati.push(x);
       }
     }
     if (!candidati.length) throw new Error(`Nessuna posizione sicura per l'ingrediente della zona ${zona + 1}`);
