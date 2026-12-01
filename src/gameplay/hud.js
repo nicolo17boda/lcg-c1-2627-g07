@@ -93,11 +93,15 @@ export function crea_hud(s, { immagini }) {
     fissa_hud(pannello_istruzioni);
     fissa_hud(istruzioni);
     cuori = [];
-    for (let i = 0; i < VITE_MAX; i++) {
+    for (let i = 0; i < VITE_MAX + 1; i++) {
       const cuore = PP.assets.image.add(s, immagine_cuore,
-        55 + i * 38, 42, 0.5, 0.5);
+        45 + i * 32, 42, 0.5, 0.5);
       cuore.geometry.scale_x = 0.028;
       cuore.geometry.scale_y = 0.028;
+      if (i === VITE_MAX) {
+        cuore.ph_obj.setTintFill(0xFFD700);
+        cuore.visibility.hidden = true;
+      }
       cuori.push(cuore);
       elementi_hud.push(cuore);
     }
@@ -134,7 +138,8 @@ export function crea_hud(s, { immagini }) {
       coordinate_precedenti = coordinate;
       PP.shapes.text_change(testo_coordinate, coordinate);
     },
-    aggiorna({ vite, monete, salto, lancio }) {
+    aggiorna({ vite, monete, salto, lancio, cuore_dorato = false }) {
+      cuori[VITE_MAX].visibility.hidden = !cuore_dorato || Boolean(istruzioni_visibili);
       if (monete !== monete_visibili) {
         monete_visibili = monete;
         PP.shapes.text_change(testo_monete, String(monete));

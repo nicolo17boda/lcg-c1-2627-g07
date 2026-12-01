@@ -8,6 +8,7 @@ import { A_MEG, VELOCITA, SALTO, COOLDOWN_DOPPIO_SALTO,
 export function crea_abilita_meg(s, {
   meg, topi, ostacoli, bloccato, danneggia, immagine_padella,
   padella_argentata = () => false,
+  stivali_leggeri = () => false,
 }) {
   // Mantiene i colpi a 22 px dal suolo anche con la nuova altezza di Meg.
   const quota_padella = A_MEG / 2 - 22;
@@ -214,6 +215,8 @@ export function crea_abilita_meg(s, {
     return true;
   }
 
+  const cooldown_salto = () => COOLDOWN_DOPPIO_SALTO * (stivali_leggeri() ? 0.75 : 1);
+
   function salta(premuto) {
     const a_terra = PP.physics.is_on_ground(meg);
     if (a_terra) doppio_salto_usato = false;
@@ -221,7 +224,7 @@ export function crea_abilita_meg(s, {
     if (a_terra) PP.physics.set_velocity_y(meg, -SALTO);
     else if (!doppio_salto_usato && recupero_salto === 0) {
       doppio_salto_usato = true;
-      recupero_salto = COOLDOWN_DOPPIO_SALTO;
+      recupero_salto = cooldown_salto();
       PP.physics.set_velocity_y(meg, -SALTO);
     }
   }
@@ -245,7 +248,7 @@ export function crea_abilita_meg(s, {
       distrutta = true;
     },
     colpisci_melee,
-    get frazione_salto() { return 1 - recupero_salto / COOLDOWN_DOPPIO_SALTO; },
+    get frazione_salto() { return 1 - recupero_salto / cooldown_salto(); },
     get frazione_lancio() { return 1 - recupero_lancio / COOLDOWN_LANCIO; },
     aggiorna(delta, comandi) {
       if (bloccato()) return;

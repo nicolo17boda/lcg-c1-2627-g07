@@ -54,7 +54,21 @@ const PATTUGLIE_TOPI = [
   [1920, 2020, { quota: 400, grande: true, velocita: 0.45 }],
 ];
 const RELIQUIE = [];
-const MONETE_ESPLORAZIONE = [];
+// Quindici monete per zona, distribuite su superfici raggiungibili.
+const MONETE_ESPLORAZIONE = ZONE.flatMap(zona => {
+  const superfici = [
+    ...TERRENI.filter(([x]) => x >= zona.inizio && x < zona.fine)
+      .map(([x, larghezza]) => [x, SUOLO, larghezza]),
+    ...PIATTAFORME.filter(([x]) => x >= zona.inizio && x < zona.fine),
+  ].sort((a, b) => a[0] - b[0]);
+  return Array.from({ length: 15 }, (_, i) => {
+    const indice = i % superfici.length;
+    const [x, y, larghezza] = superfici[indice];
+    const quantita = Math.ceil((15 - indice) / superfici.length);
+    const posizione = Math.floor(i / superfici.length) + 1;
+    return [x + larghezza * posizione / (quantita + 1), y - 40];
+  });
+});
 
 const SOFFITTI = [];
 const BATTUTE = [

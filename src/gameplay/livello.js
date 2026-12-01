@@ -2,6 +2,7 @@ import { crea_stato_budino, crea_missione_budino } from "./budino.js?v=budino-la
 import { LARGHEZZA, ALTEZZA } from "../config.js";
 import {
   aggiungi_moneta, monete_totali, padella_argentata_acquistata, rimuovi_monete,
+  cuore_dorato_acquistato, stivali_leggeri_acquistati,
 } from "../progressi.js?v=padella-argentata-1";
 import { L_MEG, A_MEG, DIMENSIONE_MONETA, RIMBALZO_TOPO, VITE_MAX, COLORI } from "./config.js";
 import { rettangolo_fisico, fissa, testo } from "./grafica.js";
@@ -29,6 +30,14 @@ export function registra_livello(config) {
   let sfondi_zone = [];
   let partenza = config.partenza;
   let vite = VITE_MAX;
+  let cuore_dorato_applicato = false;
+  const vite_massime = () => VITE_MAX + Number(cuore_dorato_acquistato());
+  function applica_cuore_dorato() {
+    if (cuore_dorato_acquistato() && !cuore_dorato_applicato) {
+      vite += 1;
+      cuore_dorato_applicato = true;
+    }
+  }
   let istruzioni_visibili = true;
   let dialogo_finito = false;
   let transizione = false;
@@ -52,6 +61,7 @@ export function registra_livello(config) {
     }
   }
   function create(s) {
+    applica_cuore_dorato();
     mercato_pronto = false;
     esc_rilasciato = false;
     transizione = false;
@@ -129,6 +139,7 @@ export function registra_livello(config) {
       meg, topi: nemici.elenco, bloccato, danneggia: nemici.danneggia,
       immagine_padella: immagini["padella-24"],
       padella_argentata: padella_argentata_acquistata,
+      stivali_leggeri: stivali_leggeri_acquistati,
       ostacoli: () => blocchi_solidi,
     });
     hud = crea_hud(s, { immagini });
@@ -322,7 +333,7 @@ export function registra_livello(config) {
     perdi_monete_tentativo();
     azzera_esplorazione();
     partenza = config.partenza;
-    vite = VITE_MAX;
+    vite = vite_massime();
     istruzioni_visibili = true;
     dialogo_finito = false;
     game_over = false;
@@ -338,7 +349,7 @@ export function registra_livello(config) {
     azzera_esplorazione();
     transizione = true;
     partenza = config.partenza;
-    vite = VITE_MAX;
+    vite = vite_massime();
     istruzioni_visibili = true;
     dialogo_finito = false;
     PP.scenes.start("crediti");
@@ -356,7 +367,7 @@ export function registra_livello(config) {
     perdi_monete_tentativo();
     azzera_esplorazione();
     partenza = config.partenza;
-    vite = VITE_MAX;
+    vite = vite_massime();
     istruzioni_visibili = true;
     dialogo_finito = false;
     transizione = true;
@@ -364,7 +375,7 @@ export function registra_livello(config) {
   }
 
   function lascia_moneta(s, topo) {
-    const quantita = topo.grande ? 3 : 1;
+    const quantita = topo.tipo === "arciere" ? 5 : topo.grande ? 3 : 1;
     const x = topo.corpo.geometry.x;
     const y = topo.corpo.geometry.y - topo.altezza / 2 - DIMENSIONE_MONETA / 2;
     for (let i = 0; i < quantita; i++) {
@@ -376,7 +387,7 @@ export function registra_livello(config) {
   }
 
   function aggiorna_hud() {
-    hud.aggiorna({ vite, monete: monete_totali(),
+    hud.aggiorna({ vite, cuore_dorato: cuore_dorato_acquistato(), monete: monete_totali(),
       salto: abilita.frazione_salto, lancio: abilita.frazione_lancio });
   }
 
@@ -391,6 +402,7 @@ export function registra_livello(config) {
   }
 
   function update(s) {
+    applica_cuore_dorato();
     const movimento_premuto = [PP.key_codes.LEFT, PP.key_codes.A,
       PP.key_codes.RIGHT, PP.key_codes.D].some(tasto => PP.interactive.kb.is_key_down(s, tasto));
     if (!movimento_premuto) mercato_pronto = true;
