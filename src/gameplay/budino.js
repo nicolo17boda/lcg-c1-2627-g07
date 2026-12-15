@@ -65,6 +65,15 @@ export function crea_stato_budino(config, casuale = Math.random) {
     occupate.push(x);
     return { x, y: config.suolo - 30 };
   });
+  // Mescola i sei ingredienti tra i nascondigli sicuri una sola volta per partita.
+  // I regali degli NPC restano fissi e una caduta conserva questa distribuzione.
+  const indici_opzionali = INGREDIENTI.flatMap((ingrediente, indice) =>
+    EXTRA.includes(ingrediente) && posizioni[indice] ? [indice] : []);
+  for (let i = indici_opzionali.length - 1; i > 0; i--) {
+    const j = Math.floor(casuale() * (i + 1));
+    const a = indici_opzionali[i], b = indici_opzionali[j];
+    [posizioni[a], posizioni[b]] = [posizioni[b], posizioni[a]];
+  }
   const raccolti = new Set();
   let ricetta = null, umore = null;
   let impasto_pronto = false, cotto = false, drago_sconfitto = false;
@@ -179,7 +188,7 @@ export function crea_missione_budino(s, {
   const cornice_dispensa = [
     fisso(pannello(s, LARGHEZZA - 204, 177, 232, 322, TEMA.pannello, 0.96)),
     fisso(PP.shapes.rectangle_add(s, LARGHEZZA - 318, 177, 4, 322, TEMA.oro, 1)),
-    fisso(titolo(s, LARGHEZZA - 204, 37, "Dispensa · I", 28)),
+    fisso(testo(s, LARGHEZZA - 204, 37, "I · Chiudi dispensa", 15)),
   ];
   const richiamo_dispensa = [
     fisso(pannello(s, LARGHEZZA - 204, 37, 180, 38, TEMA.pannello, 0.96)),
@@ -205,7 +214,7 @@ export function crea_missione_budino(s, {
   etichetta_budino.ph_obj.setWordWrapWidth(208).setAlign("center");
   const icona_budino = s.add.image(LARGHEZZA - 204, 77, "ricetta-budino-crudo")
     .setScrollFactor(0).setDepth(101).setVisible(false);
-  cornice_dispensa.push(fisso(PP.shapes.rectangle_add(s, LARGHEZZA - 204, 263, 200, 1, TEMA.legno, 0.8)));
+  const separatore_dispensa = fisso(PP.shapes.rectangle_add(s, LARGHEZZA - 204, 263, 200, 1, TEMA.legno, 0.8));
   const stato_hud = fisso(testo(s, LARGHEZZA - 204, 298, "", 12));
   stato_hud.ph_obj.setWordWrapWidth(208).setAlign("center");
   let messaggio_precedente;
@@ -215,7 +224,10 @@ export function crea_missione_budino(s, {
     stato_hud.visibility.hidden = !dispensa_aperta;
     const budino_creato = stato.impasto_pronto && !stato.drago_sconfitto;
     slots_ingredienti.forEach(slot => { slot.visibility.hidden = !dispensa_aperta || budino_creato; });
-    etichette_ingredienti.forEach(etichetta => { etichetta.visibility.hidden = !dispensa_aperta || budino_creato; });
+    etichette_ingredienti.forEach((etichetta, indice) => {
+      etichetta.visibility.hidden = !dispensa_aperta || budino_creato
+        || !stato.raccolti.has(INGREDIENTI[indice].id);
+    });
     icone_hud.forEach((icona, indice) => {
       icona.setVisible(dispensa_aperta && !budino_creato && stato.raccolti.has(INGREDIENTI[indice].id));
     });
@@ -228,7 +240,14 @@ export function crea_missione_budino(s, {
     const messaggio = stato.drago_sconfitto ? `Drago ${stato.umore} · puoi passare!` : stato.cotto
       ? drago ? "Budino pronto · offri al drago" : "Budino pronto"
       : stato.impasto_pronto ? "Impasto pronto · cuoci al forno (zona 4)"
-        : `Ingredienti: ${stato.raccolti.size}/9 · Banco in zona 4`;
+        : "";
+    const altezza_dispensa = messaggio ? 322 : 244;
+    for (const elemento of cornice_dispensa.slice(0, 2)) {
+      elemento.geometry.scale_y = altezza_dispensa / 322;
+      elemento.geometry.y = 16 + altezza_dispensa / 2;
+    }
+    separatore_dispensa.visibility.hidden = !dispensa_aperta || !messaggio;
+    stato_hud.visibility.hidden = !dispensa_aperta || !messaggio;
     if (messaggio !== messaggio_precedente) {
       PP.shapes.text_change(stato_hud, messaggio);
       messaggio_precedente = messaggio;
