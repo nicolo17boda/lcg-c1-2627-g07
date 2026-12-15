@@ -27,11 +27,14 @@ export function registra_comandi() {
       "Spazio / W / ↑  ·  Salta; premi di nuovo in aria per il doppio salto",
       "C  ·  Colpisci con la padella",
       "V  ·  Lancia la padella",
-      "E  ·  Usa il forno / offri il budino al drago",
+      "I  ·  Apri / chiudi la dispensa",
+      "1–9  ·  Al banco: aggiungi o togli i nove ingredienti",
+      "J / K  ·  Mescola nei due versi; R svuota il banco",
+      "E  ·  Cuoci al forno / offri il budino al drago",
       "Spazio  ·  Continua o chiudi un dialogo",
       "Esc  ·  Pausa / chiudi questa pagina",
     ];
-    righe.forEach((riga, i) => testo(s, LARGHEZZA / 2, 175 + i * 48, riga, 20));
+    righe.forEach((riga, i) => testo(s, LARGHEZZA / 2, 165 + i * 42, riga, 20));
     const bottone = pannello(s, LARGHEZZA / 2, 610, 280, 60, TEMA.legno);
     testo(s, LARGHEZZA / 2, 610, "Torna al gioco", 24);
     PP.interactive.mouse.add(bottone, "pointerdown", chiudi);

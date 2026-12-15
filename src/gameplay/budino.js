@@ -6,17 +6,32 @@ import { crea_drago } from "./drago.js?v=ricette-1";
 export const INGREDIENTI = [
   { id: "pane", nome: "Pane", zona: 0 },
   { id: "latte", nome: "Latte", zona: 1 },
-  { id: "uovo", nome: "Uovo", zona: 2 },
-  { id: "miele", nome: "Miele", zona: 0 },
-  { id: "cacao", nome: "Cacao", zona: 1 },
-  { id: "peperoncino", nome: "Peperoncino", zona: 2 },
+  { id: "uovo", nome: "Uova", zona: 2 },
+  { id: "zucchero", nome: "Zucchero", zona: 0 },
+  { id: "limone", nome: "Limone", zona: 0 },
+  { id: "vaniglia", nome: "Vaniglia", zona: 1 },
+  { id: "caramello", nome: "Caramello", zona: 1 },
+  { id: "rum", nome: "Rum", zona: 2 },
+  { id: "uvetta", nome: "Uvetta", zona: 2 },
 ];
 
 export const EXTRA = INGREDIENTI.slice(3);
-export function ricetta_per(extra) {
-  if (extra.has("peperoncino")) return { nome: "Budino piccante", umore: "arrabbiato", colore: 0xf06a45 };
-  if (extra.has("miele")) return { nome: extra.has("cacao") ? "Budino miele e cacao" : "Budino al miele", umore: "contento", colore: 0xffd26e };
-  return { nome: "Budino al cacao amaro", umore: "triste", colore: 0x9878bb };
+export const GIRI_MESCOLATA = 8;
+
+export function consistenza_per(giri) {
+  const cambi = giri.slice(1).filter((verso, i) => verso !== giri[i]).length;
+  return cambi >= 6 ? "cremoso" : cambi >= 3 ? "rustico" : "compatto";
+}
+export function ricetta_per(ingredienti) {
+  const numero = new Set(ingredienti).size;
+  const livello = numero >= 7 ? "Gourmet" : numero >= 4 ? "Pasticceria" : "Base";
+  return {
+    nome: numero >= 7 ? "Budino gourmet" : numero >= 4 ? "Budino da pasticceria" : "Budino artigianale",
+    livello, numero_ingredienti: numero,
+    ingredienti: [...new Set(ingredienti)],
+    umore: numero >= 7 ? "estremamente contento" : numero >= 4 ? "felice" : "deluso",
+    colore: numero >= 7 ? 0xffd26e : numero >= 4 ? 0xd99b68 : 0xb9a68c,
+  };
 }
 
 function ingrediente_regalato(config, id) {
@@ -66,11 +81,13 @@ export function crea_stato_budino(config, casuale = Math.random) {
       raccolti.add(id);
       return true;
     },
-    prepara(extra = []) {
-      const selezione = new Set(extra);
-      if (!this.base_pronta || impasto_pronto || drago_sconfitto || !selezione.size
-          || [...selezione].some(id => !EXTRA.some(i => i.id === id) || !raccolti.has(id))) return false;
+    prepara(ingredienti = [], giri = []) {
+      const selezione = new Set(ingredienti);
+      if (impasto_pronto || drago_sconfitto || giri.length !== GIRI_MESCOLATA
+          || giri.some(verso => verso !== "sinistra" && verso !== "destra")
+          || [...selezione].some(id => !INGREDIENTI.some(i => i.id === id) || !raccolti.has(id))) return false;
       ricetta = ricetta_per(selezione);
+      ricetta.consistenza = consistenza_per(giri);
       impasto_pronto = true;
       return true;
     },
@@ -111,18 +128,27 @@ function prepara_icone(s) {
     } else if (id === "uovo") {
       g.fillStyle(0xd6bfa0).fillEllipse(21, 23, 24, 30);
       g.fillStyle(0xffefd3).fillEllipse(18, 20, 20, 28);
-    } else if (id === "miele") {
-      g.fillStyle(0xd38c25).fillRoundedRect(8, 10, 26, 27, 6);
-      g.fillStyle(0xffd66b).fillRect(8, 19, 26, 10);
+    } else if (id === "limone") {
+      g.fillStyle(0xf4d34f).fillEllipse(20, 23, 32, 23);
+      g.fillStyle(0x719557).fillEllipse(27, 8, 15, 7);
+    } else if (id === "vaniglia") {
+      g.lineStyle(5, 0x684329).lineBetween(12, 34, 24, 6).lineBetween(22, 35, 29, 10);
+      g.fillStyle(0xffefd3).fillCircle(12, 12, 7);
+    } else if (id === "uvetta") {
+      g.fillStyle(0x684064);
+      for (const [x, y] of [[13, 12], [25, 12], [9, 23], [21, 24], [29, 27], [17, 33]]) g.fillEllipse(x, y, 10, 9);
+    } else if (id === "rum") {
+      g.fillStyle(0x73916a).fillRoundedRect(9, 12, 24, 26, 5).fillRect(16, 3, 10, 12);
+      g.fillStyle(0xe9cc8e).fillRect(10, 22, 22, 9);
+      g.fillStyle(0x70462d).fillRect(15, 2, 12, 5);
+    } else if (id === "zucchero") {
+      g.fillStyle(0xe7e1d4).fillRoundedRect(6, 6, 29, 31, 4);
+      g.fillStyle(0x86bac9).fillRect(6, 17, 29, 12);
+      g.fillStyle(0xffffff).fillRect(16, 19, 9, 8);
+    } else if (id === "caramello") {
+      g.fillStyle(0xba6a2c).fillRoundedRect(8, 10, 26, 27, 6);
+      g.fillStyle(0xefbb68).fillRect(8, 19, 26, 10);
       g.fillStyle(0x875434).fillRect(7, 5, 28, 7);
-    } else if (id === "cacao") {
-      g.fillStyle(0x613a29).fillRoundedRect(7, 5, 28, 32, 3);
-      g.lineStyle(2, 0xb47c50).lineBetween(21, 6, 21, 36)
-        .lineBetween(8, 16, 34, 16).lineBetween(8, 27, 34, 27);
-    } else if (id === "peperoncino") {
-      g.fillStyle(0xe34d36).fillEllipse(19, 21, 17, 26);
-      g.fillTriangle(16, 29, 29, 30, 30, 38);
-      g.lineStyle(4, 0x78a45a).lineBetween(19, 10, 24, 3);
     } else if (id === "budino-crudo") {
       g.fillStyle(0xe6ddd0).fillEllipse(20, 33, 38, 10);
       g.fillStyle(0xf1e8c8).fillRoundedRect(5, 12, 30, 21, 6);
@@ -141,16 +167,24 @@ export function crea_missione_budino(s, {
   stato, config, meg, blocchi, bloccato, on_colpito, on_lancia_budino,
 }) {
   prepara_icone(s);
-  const forno_x = config.zone[3].inizio + 200;
+  const banco_x = config.zone[3].inizio + 80;
+  const forno_x = banco_x + 320;
   const suolo = config.suolo;
   function fisso(oggetto) {
     fissa(oggetto);
     oggetto.ph_obj.setDepth(100);
     return oggetto;
   }
-  fisso(pannello(s, LARGHEZZA - 204, 143, 232, 254, TEMA.pannello, 0.96));
-  fisso(PP.shapes.rectangle_add(s, LARGHEZZA - 318, 143, 4, 254, TEMA.oro, 1));
-  fisso(titolo(s, LARGHEZZA - 204, 37, "Dispensa", 28));
+  let dispensa_aperta = false;
+  const cornice_dispensa = [
+    fisso(pannello(s, LARGHEZZA - 204, 177, 232, 322, TEMA.pannello, 0.96)),
+    fisso(PP.shapes.rectangle_add(s, LARGHEZZA - 318, 177, 4, 322, TEMA.oro, 1)),
+    fisso(titolo(s, LARGHEZZA - 204, 37, "Dispensa · I", 28)),
+  ];
+  const richiamo_dispensa = [
+    fisso(pannello(s, LARGHEZZA - 204, 37, 180, 38, TEMA.pannello, 0.96)),
+    fisso(testo(s, LARGHEZZA - 204, 37, "I · Apri dispensa", 15)),
+  ];
   const slots_ingredienti = [];
   const etichette_ingredienti = [];
   const icone_hud = INGREDIENTI.map((ingrediente, indice) => {
@@ -168,29 +202,33 @@ export function crea_missione_budino(s, {
   slot_budino.visibility.hidden = true;
   const etichetta_budino = fisso(testo(s, LARGHEZZA - 204, 113, "Budino", 12));
   etichetta_budino.visibility.hidden = true;
+  etichetta_budino.ph_obj.setWordWrapWidth(208).setAlign("center");
   const icona_budino = s.add.image(LARGHEZZA - 204, 77, "ricetta-budino-crudo")
     .setScrollFactor(0).setDepth(101).setVisible(false);
-  fisso(PP.shapes.rectangle_add(s, LARGHEZZA - 204, 195, 200, 1, TEMA.legno, 0.8));
-  const stato_hud = fisso(testo(s, LARGHEZZA - 204, 230, "", 12));
+  cornice_dispensa.push(fisso(PP.shapes.rectangle_add(s, LARGHEZZA - 204, 263, 200, 1, TEMA.legno, 0.8)));
+  const stato_hud = fisso(testo(s, LARGHEZZA - 204, 298, "", 12));
   stato_hud.ph_obj.setWordWrapWidth(208).setAlign("center");
   let messaggio_precedente;
   function aggiorna_hud() {
+    cornice_dispensa.forEach(elemento => { elemento.visibility.hidden = !dispensa_aperta; });
+    richiamo_dispensa.forEach(elemento => { elemento.visibility.hidden = dispensa_aperta; });
+    stato_hud.visibility.hidden = !dispensa_aperta;
     const budino_creato = stato.impasto_pronto && !stato.drago_sconfitto;
-    slots_ingredienti.forEach(slot => { slot.visibility.hidden = budino_creato; });
-    etichette_ingredienti.forEach(etichetta => { etichetta.visibility.hidden = budino_creato; });
+    slots_ingredienti.forEach(slot => { slot.visibility.hidden = !dispensa_aperta || budino_creato; });
+    etichette_ingredienti.forEach(etichetta => { etichetta.visibility.hidden = !dispensa_aperta || budino_creato; });
     icone_hud.forEach((icona, indice) => {
-      icona.setVisible(!budino_creato && stato.raccolti.has(INGREDIENTI[indice].id));
+      icona.setVisible(dispensa_aperta && !budino_creato && stato.raccolti.has(INGREDIENTI[indice].id));
     });
-    slot_budino.visibility.hidden = !budino_creato;
-    etichetta_budino.visibility.hidden = !budino_creato;
+    slot_budino.visibility.hidden = !dispensa_aperta || !budino_creato;
+    etichetta_budino.visibility.hidden = !dispensa_aperta || !budino_creato;
     const texture_budino = stato.cotto ? "ricetta-budino-cotto" : "ricetta-budino-crudo";
     if (icona_budino.texture.key !== texture_budino) icona_budino.setTexture(texture_budino);
-    icona_budino.setVisible(budino_creato).setTint(stato.ricetta?.colore ?? 0xffffff);
+    icona_budino.setVisible(dispensa_aperta && budino_creato).setTint(stato.ricetta?.colore ?? 0xffffff);
     PP.shapes.text_change(etichetta_budino, stato.ricetta?.nome ?? "Budino");
     const messaggio = stato.drago_sconfitto ? `Drago ${stato.umore} · puoi passare!` : stato.cotto
       ? drago ? "Budino pronto · offri al drago" : "Budino pronto"
-      : stato.impasto_pronto ? "Ingredienti inseriti · cuoci al forno (zona 4)"
-        : stato.base_pronta ? "Scegli gli aromi al forno · zona 4" : "Raccogli la base · cerca gli aromi sulle terrazze nascoste";
+      : stato.impasto_pronto ? "Impasto pronto · cuoci al forno (zona 4)"
+        : `Ingredienti: ${stato.raccolti.size}/9 · Banco in zona 4`;
     if (messaggio !== messaggio_precedente) {
       PP.shapes.text_change(stato_hud, messaggio);
       messaggio_precedente = messaggio;
@@ -232,7 +270,12 @@ export function crea_missione_budino(s, {
     });
   });
 
-  // Il forno si trova all’inizio della zona 4.
+  // Banco e forno separati all’inizio della zona 4.
+  s.add.rectangle(banco_x, suolo - 56, 144, 18, 0x9a7048);
+  for (const dx of [-54, 54]) s.add.rectangle(banco_x + dx, suolo - 25, 12, 50, 0x59402d);
+  s.add.ellipse(banco_x, suolo - 78, 64, 30, 0xe7d6b3);
+  s.add.ellipse(banco_x, suolo - 84, 56, 16, 0xb99065);
+  testo(s, banco_x, suolo - 145, "Banco del budino", 19);
   s.add.rectangle(forno_x, suolo - 34, 82, 68, 0x795a49);
   s.add.rectangle(forno_x, suolo - 27, 48, 44, 0x24212b);
   s.add.rectangle(forno_x, suolo - 16, 34, 12, 0xefad50);
@@ -250,12 +293,35 @@ export function crea_missione_budino(s, {
   invito.visibility.hidden = true;
   let invito_precedente;
   const selezionati = new Set();
-  const crafting = fisso(pannello(s, LARGHEZZA / 2, 435, 720, 230, TEMA.pannello, 0.98));
-  const testo_crafting = fisso(testo(s, LARGHEZZA / 2, 435, "", 17));
-  testo_crafting.ph_obj.setWordWrapWidth(680).setAlign("center");
-  crafting.visibility.hidden = testo_crafting.visibility.hidden = true;
+  let giri = [];
+  function svuota_banco() {
+    selezionati.clear();
+    giri = [];
+  }
+  const crafting = fisso(pannello(s, 500, 377, 840, 450, TEMA.pannello, 0.98));
+  const intestazione = fisso(titolo(s, 500, 181, "Banco del budino", 32));
+  const slot = INGREDIENTI.map((ingrediente, i) => {
+    const x = 500 + (i % 3 - 1) * 260;
+    const y = 247 + Math.floor(i / 3) * 76;
+    return {
+      fondo: fisso(pannello(s, x, y, 242, 68, TEMA.legno)),
+      titolo: fisso(testo(s, x, y - 15, `${i + 1} · ${ingrediente.nome}`, 16)),
+      valore: fisso(testo(s, x, y + 15, "", 13)),
+    };
+  });
+  const testo_crafting = fisso(testo(s, 500, 516, "", 15));
+  testo_crafting.ph_obj.setWordWrapWidth(800).setAlign("center");
+  const elementi_crafting = [crafting, intestazione, testo_crafting,
+    ...slot.flatMap(elemento => [elemento.fondo, elemento.titolo, elemento.valore])];
+  function mostra_banco(visibile) {
+    elementi_crafting.forEach(elemento => { elemento.visibility.hidden = !visibile; });
+  }
+  mostra_banco(false);
 
   function aggiorna(delta = 1000 / PP.game.get_physics_fps(s)) {
+    if (!bloccato() && PP.interactive.kb.is_key_just_down(s, PP.key_codes.I)) {
+      dispensa_aperta = !dispensa_aperta;
+    }
     aggiorna_hud();
     for (const segreto of segreti) {
       const vicino = Math.abs(meg.geometry.x - segreto.x) < 70
@@ -264,7 +330,7 @@ export function crea_missione_budino(s, {
       segreto.icona.setAlpha(vicino ? 1 : 0.35);
       segreto.nascondiglio.setAlpha(vicino ? 0.25 : 1);
     }
-    crafting.visibility.hidden = testo_crafting.visibility.hidden = true;
+    mostra_banco(false);
     if (bloccato()) {
       invito.visibility.hidden = true;
       pannello_invito.visibility.hidden = true;
@@ -275,35 +341,43 @@ export function crea_missione_budino(s, {
     let messaggio = "";
     const premuto = PP.interactive.kb.is_key_just_down(s, PP.key_codes.E);
     const messaggio_drago = drago?.aggiorna(delta, premuto) ?? "";
-    if (vicino(forno_x)) {
-      crafting.visibility.hidden = testo_crafting.visibility.hidden = false;
+    if (vicino(banco_x)) {
+      mostra_banco(true);
+      if (PP.interactive.kb.is_key_just_down(s, PP.key_codes.R) && stato.ricomincia()) svuota_banco();
       if (!stato.impasto_pronto && !stato.drago_sconfitto) {
-        EXTRA.forEach((ingrediente, indice) => {
-          if (PP.interactive.kb.is_key_just_down(s, [PP.key_codes.ONE, PP.key_codes.TWO, PP.key_codes.THREE][indice])
-              && stato.raccolti.has(ingrediente.id)) {
+        const tasti = ["ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE"];
+        INGREDIENTI.forEach((ingrediente, i) => {
+          if (PP.interactive.kb.is_key_just_down(s, PP.key_codes[tasti[i]]) && stato.raccolti.has(ingrediente.id)) {
             if (selezionati.has(ingrediente.id)) selezionati.delete(ingrediente.id);
             else selezionati.add(ingrediente.id);
+            giri = [];
           }
         });
+        const sinistra = PP.interactive.kb.is_key_just_down(s, PP.key_codes.J);
+        const destra = PP.interactive.kb.is_key_just_down(s, PP.key_codes.K);
+        if (sinistra !== destra) {
+          giri.push(sinistra ? "sinistra" : "destra");
+          if (giri.length === GIRI_MESCOLATA) stato.prepara(selezionati, giri);
+        }
       }
-      if (PP.interactive.kb.is_key_just_down(s, PP.key_codes.R) && stato.ricomincia()) selezionati.clear();
-      if (premuto) {
-        if (stato.impasto_pronto) stato.cucina();
-        else stato.prepara(selezionati);
-      }
-      const elenco = EXTRA.map((i, n) => `${n + 1} · ${i.nome}: ${!stato.raccolti.has(i.id) ? "da raccogliere" : selezionati.has(i.id) ? "inserito" : "disponibile"}`).join("\n");
-      PP.shapes.text_change(testo_crafting, "FORNO · Crea il tuo budino\n"
-        + `Base: ${stato.base_pronta ? "pane, latte e uovo pronti" : "mancano pane, latte o uovo"}\n`
-        + elenco + "\nMiele: dolce · Cacao: amaro · Peperoncino: piccante"
-        + "\nIl miele addolcisce il cacao; il peperoncino prevale."
-        + "\n1 / 2 / 3: aggiungi o togli · R: svuota il forno");
-      messaggio = stato.drago_sconfitto ? `Il drago è ${stato.umore}, ma ti lascia passare! Raggiungi l’arrivo.`
-        : stato.cotto ? `${stato.ricetta.nome} pronto! Portalo al drago · R per rifarlo`
+      slot.forEach((elemento, i) => {
+        const id = INGREDIENTI[i].id;
+        PP.shapes.text_change(elemento.valore, selezionati.has(id) ? "Inserito · premi per togliere"
+          : stato.raccolti.has(id) ? "Disponibile · premi per inserire" : i < 3 ? "Da ricevere dall’NPC" : "Da trovare nel mondo");
+      });
+      const anteprima = ricetta_per(selezionati);
+      PP.shapes.text_change(testo_crafting, stato.impasto_pronto
+        ? `${stato.ricetta.nome} · ${stato.ricetta.numero_ingredienti}/9 ingredienti · ${stato.ricetta.consistenza}\n${stato.cotto ? "Già cotto" : "Impasto pronto! Portalo al forno a destra."}\nR: svuota e ricomincia`
+        : `${selezionati.size}/9 inseriti · ${anteprima.nome} · Drago ${anteprima.umore}\n0–3: Artigianale · 4–6: Da pasticceria · 7–9: Gourmet\nJ / K: mescola nei due versi (${giri.length}/${GIRI_MESCOLATA}) · R: svuota\nAlterna: cremoso · Qualche cambio: rustico · Stesso verso: compatto`);
+      messaggio = stato.drago_sconfitto ? "Il drago ti lascia passare! Raggiungi l’arrivo."
+        : stato.impasto_pronto ? "Budino creato · vai al forno a destra oppure premi R per rifarlo"
+        : "1–9: aggiungi o togli ingredienti · J / K: mescola, anche con zero ingredienti";
+    } else if (vicino(forno_x)) {
+      if (premuto) stato.cucina();
+      messaggio = stato.drago_sconfitto ? "Raggiungi l’arrivo!"
+        : stato.cotto ? `${stato.ricetta.nome} pronto! ${drago ? "Portalo al drago" : "Raggiungi l’arrivo"}`
         : stato.impasto_pronto ? `${stato.ricetta.nome} · Premi E per cuocere`
-        : !stato.base_pronta ? "Raccogli pane, latte e uovo per la base"
-        : !selezionati.size ? "Seleziona almeno un aroma con 1, 2 o 3"
-        : "Premi E per inserire la combinazione nel forno";
-
+        : "Prepara prima l’impasto al banco a sinistra";
     } else if (messaggio_drago) {
       messaggio = messaggio_drago;
     } else if (meg.geometry.x > config.arrivo - 180 && !puo_completare()) {
@@ -318,6 +392,7 @@ export function crea_missione_budino(s, {
       invito_precedente = messaggio;
     }
     budino.setTexture(stato.cotto ? "ricetta-budino-cotto" : "ricetta-budino-crudo");
+    budino.setX(stato.cotto ? forno_x : banco_x);
     budino.setTint(stato.ricetta?.colore ?? 0xffffff);
     budino.setVisible(stato.impasto_pronto && !stato.drago_sconfitto);
   }

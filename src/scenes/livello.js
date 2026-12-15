@@ -6,8 +6,8 @@ const LUNGHEZZA = LUNGHEZZA_ZONA * 4;
 const ZONE = [
   { inizio: 0, fine: 5000, skin: "zona1", sfondo: "provasfondo1" },
   { inizio: 5000, fine: 10000, skin: "roccia", sfondo: "provasfondo1" },
-  { inizio: 10000, fine: 15000, skin: null, sfondo: null },
-  { inizio: 15000, fine: 20000, skin: null, sfondo: null },
+  { inizio: 10000, fine: 15000, skin: null, sfondo: "prove sfondo-09" },
+  { inizio: 15000, fine: 20000, skin: null, sfondo: "prove sfondo-14" },
 ];
 const SUOLO = 620;
 // Dal primo salto di riscaldamento ai vuoti da 320–360 px: il salto
@@ -125,9 +125,11 @@ registra_livello({
       colore: "0xB59AE8", battute: BATTUTE_APPRENDISTA, ingrediente: "uovo" },
   ],
   posizioni_ingredienti: {
-    latte: { x: 5430, y: SUOLO - 30 },
-    miele: { x: 2275, y: 320, segreto: true },
-    cacao: { x: 6695, y: 320, segreto: true },
-    peperoncino: { x: 11595, y: 320, segreto: true },
+    zucchero: { x: 2275, y: 320, segreto: true },
+    vaniglia: { x: 6695, y: 320, segreto: true },
+    rum: { x: 11595, y: 320, segreto: true },
+    limone: { x: 4025, y: 190, segreto: true },
+    caramello: { x: 9165, y: 190, segreto: true },
+    uvetta: { x: 13525, y: 180, segreto: true },
   },
 });

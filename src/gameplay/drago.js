@@ -101,21 +101,21 @@ export function crea_drago(s, {
     if (stato.umore !== umore_mostrato) {
       umore_mostrato = stato.umore;
       const reazioni = {
-        contento: "Drago contento · Che dolce delizia!",
-        triste: "Drago triste · È troppo amaro…",
-        arrabbiato: "Drago arrabbiato · Troppo piccante!",
+        felice: "Drago felice · Un budino da pasticceria!",
+        deluso: "Drago deluso · Un semplice budino artigianale…",
+        "estremamente contento": "Drago estremamente contento · Un capolavoro gourmet!",
       };
       PP.shapes.text_change(etichetta, reazioni[stato.umore] ?? "Drago · E lancia il budino");
       espressione.clear();
       espressione.lineStyle(4, 0x24212b);
-      if (stato.umore === "contento") {
+      if (stato.umore === "felice") {
         espressione.lineBetween(-128, -128, -114, -120).lineBetween(-114, -120, -100, -128);
-      } else if (stato.umore === "triste") {
+      } else if (stato.umore === "deluso") {
         espressione.lineBetween(-128, -120, -114, -128).lineBetween(-114, -128, -100, -120);
         espressione.fillStyle(0x74c9ed).fillEllipse(-84, -144, 7, 12);
-      } else if (stato.umore === "arrabbiato") {
-        espressione.lineBetween(-98, -172, -78, -165).lineBetween(-128, -123, -101, -123);
-        espressione.fillStyle(0xeb6247).fillCircle(-64, -146, 8);
+      } else if (stato.umore === "estremamente contento") {
+        espressione.lineBetween(-130, -132, -114, -116).lineBetween(-114, -116, -98, -132);
+        espressione.fillStyle(0xffd26e).fillCircle(-64, -146, 8).fillCircle(-95, -193, 5).fillCircle(-58, -182, 4);
       }
       recupero_fuoco = INTERVALLO_FUOCO;
     }
@@ -158,7 +158,7 @@ export function crea_drago(s, {
     if (budino_lanciato) return "Il budino vola verso il drago!";
     return stato.cotto
       ? "Premi E per lanciare il budino al drago"
-      : "Prepara un budino al forno e scopri se piace al drago";
+      : "Prepara un budino al banco e cuocilo al forno e scopri se piace al drago";
   }
 
   return {

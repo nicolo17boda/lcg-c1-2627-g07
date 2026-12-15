@@ -48,7 +48,7 @@ export function registra_livello(config) {
   const bloccato = () => transizione || game_over || Boolean(dialogo?.attivo);
 
   function preload(s) {
-    for (const nome of ["cuore", "topo", "padella-24", "provasfondo1",
+    for (const nome of ["cuore", "topo", "padella-24", "provasfondo1", "prove sfondo-09", "prove sfondo-14",
       "terreni-01", "terreni-02", "terreni-03", "terra paese", "terreno_zona1-1", "meg-24", "index"]) {
       immagini[nome] = PP.assets.image.load(s, "assets/images/" + nome + ".png");
     }
