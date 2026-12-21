@@ -25,6 +25,9 @@ export function prepara_skin_terreni(s, immagini) {
             data[i + 3] = 0;
             continue;
           }
+          // I bordi antialias degli export sono semitrasparenti: ripetendoli
+          // apparirebbero fessure. Mantieni opachi i pixel del terreno.
+          data[i + 3] = 255;
           sx = Math.min(sx, x); sy = Math.min(sy, y);
           dx = Math.max(dx, x); dy = Math.max(dy, y);
         }

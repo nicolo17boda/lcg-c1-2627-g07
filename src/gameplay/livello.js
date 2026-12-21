@@ -8,7 +8,7 @@ import { crea_abilita_meg } from "./abilita_meg.js?v=checkpoint-1";
 import { crea_nemici, scegli_topi_grandi } from "./nemici.js?v=checkpoint-1";
 import { crea_dialogo } from "./dialogo.js";
 import { crea_hud, crea_schermata_sconfitta } from "./hud.js?v=checkpoint-1";
-import { prepara_skin_terreni, disegna_terreno } from "./terreni.js?v=terreni-600-1";
+import { prepara_skin_terreni, disegna_terreno } from "./terreni.js?v=terreni-600-2";
 import { crea_skin_personaggio } from "./personaggi.js";
 import { crea_stato_tutorial } from "./tutorial.js?v=checkpoint-1";
 import { apri_comandi } from "../scenes/comandi.js?v=checkpoint-1";
