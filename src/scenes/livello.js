@@ -4,9 +4,9 @@ import { registra_livello } from "../gameplay/livello.js?v=checkpoint-1";
 const LUNGHEZZA_ZONA = 5000;
 const LUNGHEZZA = LUNGHEZZA_ZONA * 4;
 const ZONE = [
-  { inizio: 0, fine: 5000, skin: "zona1", sfondo: "provasfondo1" },
-  { inizio: 5000, fine: 10000, skin: "roccia", sfondo: "provasfondo1" },
-  { inizio: 10000, fine: 15000, skin: null, sfondo: "prove sfondo-09" },
+  { inizio: 0, fine: 5000, skin: "roccia", sfondo: "provasfondo1" },
+  { inizio: 5000, fine: 10000, skin: "piattaforma", sfondo: "provasfondo1" },
+  { inizio: 10000, fine: 15000, skin: "suolo", sfondo: "prove sfondo-09" },
   { inizio: 15000, fine: 20000, skin: null, sfondo: "prove sfondo-14" },
 ];
 const SUOLO = 620;
@@ -108,7 +108,7 @@ const BATTUTE_APPRENDISTA = [
 registra_livello({
   nome: "livello", partenza: 110, arrivo: LUNGHEZZA - 70,
   zone: ZONE,
-  skin_terreni: "zona1",
+  skin_terreni: "roccia",
   lunghezza: LUNGHEZZA, suolo: SUOLO,
   terreni: TERRENI, piattaforme: PIATTAFORME, soffitti: SOFFITTI,
   nicchie: NICCHIE,

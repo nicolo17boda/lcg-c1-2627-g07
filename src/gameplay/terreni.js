@@ -4,7 +4,7 @@ export function prepara_skin_terreni(s, immagini) {
   const skin = {};
   for (const [tipo, nome] of Object.entries({
     roccia: "terreni-01", piattaforma: "terreni-02", suolo: "terreni-03",
-    paese: "terra paese", zona1: "terreno_zona1-1",
+    zona1: "terreno_zona1-1",
   })) {
     const chiave = nome + "-ritaglio";
     if (!s.textures.exists(chiave)) {
@@ -44,8 +44,8 @@ export function prepara_skin_terreni(s, immagini) {
 
 export function disegna_terreno(s, chiave, x, y, larghezza, altezza) {
   // Ripeti la striscia invece di allungarla: i pixel mantengono le proporzioni.
-  // Terra paese è già esportata alla risoluzione di gioco.
-  const scala = chiave === "terra paese-ritaglio" ? 1 : 0.25;
+  // I nuovi terreni da 600 px sono già alla risoluzione di gioco.
+  const scala = chiave === "terreno_zona1-1-ritaglio" ? 0.25 : 1;
   return s.add.tileSprite(x, y, larghezza, altezza, chiave)
     .setOrigin(0, 0).setTileScale(scala, scala);
 }

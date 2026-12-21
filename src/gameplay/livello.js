@@ -8,7 +8,7 @@ import { crea_abilita_meg } from "./abilita_meg.js?v=checkpoint-1";
 import { crea_nemici, scegli_topi_grandi } from "./nemici.js?v=checkpoint-1";
 import { crea_dialogo } from "./dialogo.js";
 import { crea_hud, crea_schermata_sconfitta } from "./hud.js?v=checkpoint-1";
-import { prepara_skin_terreni, disegna_terreno } from "./terreni.js?v=terreno-zona1-2";
+import { prepara_skin_terreni, disegna_terreno } from "./terreni.js?v=terreni-600-1";
 import { crea_skin_personaggio } from "./personaggi.js";
 import { crea_stato_tutorial } from "./tutorial.js?v=checkpoint-1";
 import { apri_comandi } from "../scenes/comandi.js?v=checkpoint-1";
@@ -49,7 +49,7 @@ export function registra_livello(config) {
 
   function preload(s) {
     for (const nome of ["cuore", "topo", "padella-24", "provasfondo1", "prove sfondo-09", "prove sfondo-14",
-      "terreni-01", "terreni-02", "terreni-03", "terra paese", "terreno_zona1-1", "meg-24", "index"]) {
+      "terreni-01", "terreni-02", "terreni-03", "terreno_zona1-1", "meg-24", "index"]) {
       immagini[nome] = PP.assets.image.load(s, "assets/images/" + nome + ".png");
     }
   }
