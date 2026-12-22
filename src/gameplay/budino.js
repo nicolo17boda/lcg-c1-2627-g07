@@ -6,9 +6,9 @@ import { crea_drago } from "./drago.js?v=ricette-1";
 
 export const INGREDIENTI = [
   { id: "pane", nome: "Pane", zona: 0 },
-  { id: "zucchero", nome: "Zucchero", zona: 0 },
-  { id: "uovo", nome: "Uova", zona: 2 },
   { id: "latte", nome: "Latte", zona: 1 },
+  { id: "uovo", nome: "Uova", zona: 2 },
+  { id: "zucchero", nome: "Zucchero", zona: 0 },
   { id: "limone", nome: "Limone", zona: 0 },
   { id: "arancia", nome: "Arancia", zona: 1 },
   { id: "rum", nome: "Rum", zona: 2 },
@@ -324,10 +324,10 @@ export function crea_missione_budino(s, {
       const anteprima = ricetta_per(selezionati);
       PP.shapes.text_change(testo_crafting, stato.impasto_pronto
         ? `${stato.ricetta.nome} · ${stato.ricetta.numero_ingredienti}/${INGREDIENTI.length} ingredienti · ${stato.ricetta.consistenza}\n${stato.cotto ? "Già cotto" : "Impasto pronto! Portalo al forno a destra."}\nR: svuota e ricomincia`
-        : `${selezionati.size}/${INGREDIENTI.length} inseriti · ${anteprima.nome} · Drago ${anteprima.umore}\nBase: pane, zucchero, uova · Agrumato: + limone e arancia\nUvette e rum: + uvette e rum\nJ / K: mescola nei due versi (${giri.length}/${GIRI_MESCOLATA}) · R: svuota\nAlterna: cremoso · Qualche cambio: rustico · Stesso verso: compatto`);
+        : `${selezionati.size}/${INGREDIENTI.length} inseriti · ${anteprima.nome} · Drago ${anteprima.umore}\nBase: pane, latte, uova · Agrumato: + limone e arancia\nUvette e rum: + uvette e rum\nJ / K: mescola nei due versi (${giri.length}/${GIRI_MESCOLATA}) · R: svuota\nAlterna: cremoso · Qualche cambio: rustico · Stesso verso: compatto`);
       messaggio = stato.drago_sconfitto ? "Il drago ti lascia passare! Raggiungi l’arrivo."
         : stato.impasto_pronto ? "Budino creato · vai al forno a destra oppure premi R per rifarlo"
-        : "1–8: aggiungi o togli ingredienti · Per mescolare servono pane, zucchero e uova";
+        : "1–8: aggiungi o togli ingredienti · Per mescolare servono pane, latte e uova";
     } else if (vicino(forno_x)) {
       if (premuto) stato.cucina();
       messaggio = stato.drago_sconfitto ? "Raggiungi l’arrivo!"
