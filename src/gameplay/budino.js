@@ -1,3 +1,4 @@
+import { immagine_hud } from "./skin_hud.js";
 import { LARGHEZZA } from "../config.js";
 import { testo, fissa } from "./grafica.js";
 import { TEMA, pannello, titolo } from "./tema.js";
@@ -173,7 +174,7 @@ function prepara_icone(s) {
 }
 
 export function crea_missione_budino(s, {
-  stato, config, meg, blocchi, bloccato, on_colpito, on_lancia_budino,
+  stato, immagini, config, meg, blocchi, bloccato, on_colpito, on_lancia_budino,
 }) {
   prepara_icone(s);
   const banco_x = config.zone[3].inizio + 80;
@@ -186,35 +187,27 @@ export function crea_missione_budino(s, {
   }
   let dispensa_aperta = false;
   const cornice_dispensa = [
-    fisso(pannello(s, LARGHEZZA - 204, 177, 232, 322, TEMA.pannello, 0.96)),
-    fisso(PP.shapes.rectangle_add(s, LARGHEZZA - 318, 177, 4, 322, TEMA.oro, 1)),
+    fisso(immagine_hud(s, immagini.dispensa_aperta, LARGHEZZA - 204, 138, 232, 244)),
     fisso(testo(s, LARGHEZZA - 204, 37, "I · Chiudi dispensa", 15)),
   ];
   const richiamo_dispensa = [
-    fisso(pannello(s, LARGHEZZA - 204, 37, 180, 38, TEMA.pannello, 0.96)),
+    fisso(immagine_hud(s, immagini["dispensa chiusa"], LARGHEZZA - 204, 37, 180, 42)),
     fisso(testo(s, LARGHEZZA - 204, 37, "I · Apri dispensa", 15)),
   ];
-  const slots_ingredienti = [];
-  const etichette_ingredienti = [];
   const icone_hud = INGREDIENTI.map((ingrediente, indice) => {
-    const x = LARGHEZZA - 278 + (indice % 3) * 74;
-    const y = 77 + Math.floor(indice / 3) * 68;
-    const slot = fisso(pannello(s, x, y, 54, 48, TEMA.legno));
-    slots_ingredienti.push(slot);
-    etichette_ingredienti.push(fisso(testo(s, x, y + 34, ingrediente.nome, 10)));
+    const x = LARGHEZZA - 274 + (indice % 3) * 70;
+    const y = 77 + Math.floor(indice / 3) * 64;
     const icona = s.add.image(x, y, "ricetta-" + ingrediente.id)
       .setScrollFactor(0).setDepth(101).setVisible(stato.raccolti.has(ingrediente.id));
     return icona;
   });
-  const slot_budino = fisso(pannello(s, LARGHEZZA - 204,
-    77, 54, 48, TEMA.legno));
-  slot_budino.visibility.hidden = true;
   const etichetta_budino = fisso(testo(s, LARGHEZZA - 204, 113, "Budino", 12));
   etichetta_budino.visibility.hidden = true;
   etichetta_budino.ph_obj.setWordWrapWidth(208).setAlign("center");
   const icona_budino = s.add.image(LARGHEZZA - 204, 77, "ricetta-budino-crudo")
     .setScrollFactor(0).setDepth(101).setVisible(false);
-  const separatore_dispensa = fisso(PP.shapes.rectangle_add(s, LARGHEZZA - 204, 263, 200, 1, TEMA.legno, 0.8));
+  const sfondo_stato = fisso(immagine_hud(s, immagini.rettangolo_base,
+    LARGHEZZA - 204, 298, 232, 68));
   const stato_hud = fisso(testo(s, LARGHEZZA - 204, 298, "", 12));
   stato_hud.ph_obj.setWordWrapWidth(208).setAlign("center");
   let messaggio_precedente;
@@ -223,15 +216,9 @@ export function crea_missione_budino(s, {
     richiamo_dispensa.forEach(elemento => { elemento.visibility.hidden = dispensa_aperta; });
     stato_hud.visibility.hidden = !dispensa_aperta;
     const budino_creato = stato.impasto_pronto && !stato.drago_sconfitto;
-    slots_ingredienti.forEach(slot => { slot.visibility.hidden = !dispensa_aperta || budino_creato; });
-    etichette_ingredienti.forEach((etichetta, indice) => {
-      etichetta.visibility.hidden = !dispensa_aperta || budino_creato
-        || !stato.raccolti.has(INGREDIENTI[indice].id);
-    });
     icone_hud.forEach((icona, indice) => {
       icona.setVisible(dispensa_aperta && !budino_creato && stato.raccolti.has(INGREDIENTI[indice].id));
     });
-    slot_budino.visibility.hidden = !dispensa_aperta || !budino_creato;
     etichetta_budino.visibility.hidden = !dispensa_aperta || !budino_creato;
     const texture_budino = stato.cotto ? "ricetta-budino-cotto" : "ricetta-budino-crudo";
     if (icona_budino.texture.key !== texture_budino) icona_budino.setTexture(texture_budino);
@@ -241,12 +228,7 @@ export function crea_missione_budino(s, {
       ? drago ? "Budino pronto · offri al drago" : "Budino pronto"
       : stato.impasto_pronto ? "Impasto pronto · cuoci al forno (zona 4)"
         : "";
-    const altezza_dispensa = messaggio ? 322 : 244;
-    for (const elemento of cornice_dispensa.slice(0, 2)) {
-      elemento.geometry.scale_y = altezza_dispensa / 322;
-      elemento.geometry.y = 16 + altezza_dispensa / 2;
-    }
-    separatore_dispensa.visibility.hidden = !dispensa_aperta || !messaggio;
+    sfondo_stato.visibility.hidden = !dispensa_aperta || !messaggio;
     stato_hud.visibility.hidden = !dispensa_aperta || !messaggio;
     if (messaggio !== messaggio_precedente) {
       PP.shapes.text_change(stato_hud, messaggio);

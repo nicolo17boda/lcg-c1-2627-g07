@@ -1,3 +1,4 @@
+import { immagine_hud } from "./skin_hud.js";
 import { TEMA, pannello as crea_cornice, titolo as crea_titolo } from "./tema.js";
 import { LARGHEZZA, ALTEZZA } from "../config.js";
 import { PASSI_TUTORIAL } from "./tutorial.js?v=checkpoint-1";
@@ -12,40 +13,10 @@ function fissa_hud(elemento, profondita = 100) {
 
 
 function crea_indicatore_ricarica(s, x, y, icona) {
-  const fondo = PP.shapes.arc_add(s, x, y, 19, 0, 360, false, TEMA.legno, 0.45);
-  const angolo_iniziale = -Math.PI / 2;
-  const punti_sfondo = [];
-  const punti = Array.from({ length: 12 }, (_, indice) => {
-    const angolo = angolo_iniziale + indice / 12 * Math.PI * 2;
-    const punto_sfondo = PP.shapes.arc_add(s,
-      x + Math.cos(angolo) * 24, y + Math.sin(angolo) * 24,
-      2, 0, 360, false, TEMA.legno, 0.55);
-    const punto = PP.shapes.arc_add(s,
-      x + Math.cos(angolo) * 24, y + Math.sin(angolo) * 24,
-      2, 0, 360, false, TEMA.oro, 1);
-    punti_sfondo.push(punto_sfondo);
-    return punto;
-  });
-  const immagine = icona ? PP.assets.image.add(s, icona, x, y, 0.5, 0.5) : null;
-  if (immagine) {
-    immagine.geometry.scale_x = 0.03;
-    immagine.geometry.scale_y = 0.03;
-    immagine.geometry.angle = 45;
-  }
-  // Un simbolo geometrico resta leggibile anche senza un font con le frecce.
-  const simbolo = [];
-  if (!immagine) {
-    for (const offset of [-5, 5]) {
-      for (const lato of [-1, 1]) {
-        const tratto = PP.shapes.rectangle_add(s, x + lato * 4, y + offset,
-          12, 3, TEMA.pergamena, 1);
-        tratto.geometry.angle = lato * 45;
-        simbolo.push(tratto);
-      }
-    }
-  }
-  const elementi = [fondo, ...punti_sfondo, ...punti, ...simbolo,
-    ...(immagine ? [immagine] : [])];
+  const fondo = immagine_hud(s, icona, x, y, 52, 52);
+  fondo.visibility.alpha = 0.25;
+  const pieno = immagine_hud(s, icona, x, y, 52, 52);
+  const elementi = [fondo, pieno];
   for (const elemento of elementi) fissa_hud(elemento);
   let precedente;
 
@@ -55,37 +26,32 @@ function crea_indicatore_ricarica(s, x, y, icona) {
       const valore = Math.max(0, Math.min(1, frazione));
       if (valore === precedente) return;
       precedente = valore;
-      punti.forEach((punto, indice) => {
-        punto.visibility.alpha = 0.2 + 0.8 * Math.max(0, Math.min(1, valore * punti.length - indice));
-      });
+      const { width, height } = pieno.ph_obj.frame;
+      pieno.ph_obj.setCrop(0, height * (1 - valore), width, height * valore);
+      pieno.visibility.hidden = valore === 0;
     },
   };
 }
 
 export function crea_hud(s, { immagini, on_comandi }) {
-  const { cuore: immagine_cuore,
-    "padella-24": immagine_padella } = immagini;
+  const { vita: immagine_cuore } = immagini;
   let elementi_hud = [], cuori = [];
   let pannello_tutorial, testo_tutorial;
   let passo_precedente;
   let vite_precedenti;
   let ricarica_salto, ricarica_padella;
-  let testo_coordinate, coordinate_precedenti;
   function crea_elementi(s) {
     elementi_hud = [];
-    // Risorse, abilità e una riga compatta dedicata alle coordinate.
-    const pannello = crea_cornice(s, 172, 108,
-      312, 184, TEMA.pannello, 0.96);
-    const accento = PP.shapes.rectangle_add(s, 18, 108,
-      4, 184, TEMA.oro, 1);
+    // Risorse e abilità.
+    const pannello = immagine_hud(s, immagini.rettangolo_base, 172, 88, 312, 144);
     const divisore = PP.shapes.rectangle_add(s, 174, 68,
       272, 1, TEMA.legno, 0.8);
     const titolo = crea_titolo(s, LARGHEZZA / 2, 40, "Meg", 32);
     const etichetta_salto = testo(s, 96, 140, "Doppio salto", 13);
-    ricarica_salto = crea_indicatore_ricarica(s, 96, 102);
+    ricarica_salto = crea_indicatore_ricarica(s, 96, 102, immagini.ricarica_dsalto);
     const etichetta_padella = testo(s, 248, 140, "Lancio padella", 13);
-    ricarica_padella = crea_indicatore_ricarica(s, 248, 102, immagine_padella);
-    elementi_hud.push(pannello, accento, divisore, titolo,
+    ricarica_padella = crea_indicatore_ricarica(s, 248, 102, immagini.ricarica_padella);
+    elementi_hud.push(pannello, divisore, titolo,
       etichetta_salto, etichetta_padella,
       ...ricarica_salto.elementi, ...ricarica_padella.elementi);
     pannello_tutorial = crea_cornice(s, LARGHEZZA / 2, 270, 840, 112, TEMA.pannello, 0.96);
@@ -93,25 +59,18 @@ export function crea_hud(s, { immagini, on_comandi }) {
     testo_tutorial.ph_obj.setWordWrapWidth(790).setAlign("center");
     fissa_hud(pannello_tutorial);
     fissa_hud(testo_tutorial);
-    const aiuto = crea_cornice(s, LARGHEZZA - 44, 44, 52, 52, TEMA.legno);
-    const simbolo_aiuto = crea_titolo(s, LARGHEZZA - 44, 44, "!", 44);
-    for (const elemento of [aiuto, simbolo_aiuto]) fissa_hud(elemento, 250);
+    const aiuto = immagine_hud(s, immagini.tasto_freccia, LARGHEZZA - 44, 44, 52, 52);
+    fissa_hud(aiuto, 250);
     PP.interactive.mouse.add(aiuto, "pointerdown", on_comandi);
     PP.interactive.mouse.add(aiuto, "pointerover", () => { aiuto.visibility.alpha = 0.7; });
     PP.interactive.mouse.add(aiuto, "pointerout", () => { aiuto.visibility.alpha = 1; });
     cuori = [];
     for (let i = 0; i < VITE_MAX; i++) {
-      const cuore = PP.assets.image.add(s, immagine_cuore,
-        172 + (i - (VITE_MAX - 1) / 2) * 40, 42, 0.5, 0.5);
-      cuore.geometry.scale_x = 0.028;
-      cuore.geometry.scale_y = 0.028;
+      const cuore = immagine_hud(s, immagine_cuore,
+        172 + (i - (VITE_MAX - 1) / 2) * 40, 42, 32, 32);
       cuori.push(cuore);
       elementi_hud.push(cuore);
     }
-    const divisore_coordinate = PP.shapes.rectangle_add(s, 174, 164,
-      272, 1, TEMA.legno, 0.8);
-    testo_coordinate = testo(s, 172, 182, "", 13);
-    elementi_hud.push(divisore_coordinate, testo_coordinate);
     for (const elemento of elementi_hud) fissa_hud(elemento);
   }
 
@@ -124,12 +83,6 @@ export function crea_hud(s, { immagini, on_comandi }) {
       passo_precedente = stato.passo;
       PP.shapes.text_change(testo_tutorial,
         `Tutorial · ${stato.passo + 1}/${PASSI_TUTORIAL.length}\n${PASSI_TUTORIAL[stato.passo]}`);
-    },
-    aggiorna_coordinate(x, y) {
-      const coordinate = `X: ${Math.round(x)}   Y: ${Math.round(y)}`;
-      if (coordinate === coordinate_precedenti) return;
-      coordinate_precedenti = coordinate;
-      PP.shapes.text_change(testo_coordinate, coordinate);
     },
     aggiorna({ vite, salto, lancio }) {
       if (vite !== vite_precedenti) {
