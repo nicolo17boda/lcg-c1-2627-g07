@@ -1,8 +1,8 @@
 import { NOMI_SKIN_HUD, prepara_skin_hud } from "./skin_hud.js";
 import { crea_stato_budino, crea_missione_budino } from "./budino.js?v=ricette-1";
-import { LARGHEZZA, ALTEZZA } from "../config.js";
+import { ALTEZZA } from "../config.js";
 import { L_MEG, A_MEG, RIMBALZO_TOPO, VITE_MAX, COLORI } from "./config.js?v=checkpoint-1";
-import { rettangolo_fisico, fissa, testo } from "./grafica.js";
+import { rettangolo_fisico, testo } from "./grafica.js";
 import { crea_elfi } from "./elfi.js";
 import { crea_arcieri } from "./arcieri.js?v=arcieri-1";
 import { crea_abilita_meg } from "./abilita_meg.js?v=checkpoint-1";
@@ -26,7 +26,6 @@ export function registra_livello(config) {
   let meg, nemici, abilita, hud, dialogo;
   let skin_meg, arcieri, missione_budino;
   let stato_budino = null;
-  let sfondi_zone = [];
   let partenza = config.partenza;
   let vite = VITE_MAX;
   let tutorial = crea_stato_tutorial();
@@ -46,12 +45,39 @@ export function registra_livello(config) {
   let topi_grandi = null;
   const immagini = {};
   let skin_terreni, skin_hud;
+  const parti_sfondo = [];
   const bloccato = () => transizione || game_over || Boolean(dialogo?.attivo);
 
   function preload(s) {
-    for (const nome of [...NOMI_SKIN_HUD, "topo", "padella-24", "provasfondo1", "prove sfondo-09", "prove sfondo-14",
+    for (const nome of [...NOMI_SKIN_HUD, "topo", "padella-24",
       "terreni-01", "terreni-02", "terreni-03", "terreno_zona1-1", "meg-24", "index"]) {
       immagini[nome] = PP.assets.image.load(s, "assets/images/" + nome + ".png");
+    }
+    if (!parti_sfondo.length) {
+      // Il panorama supera il limite texture di molte GPU: caricalo in parti
+      // senza alterare il PNG originale né introdurre cambi di sfondo.
+      const file = new Phaser.Loader.File(s.load, {
+        type: "panorama", key: config.sfondo, url: "assets/images/" + config.sfondo + ".png",
+      });
+      file.load = function () {
+        const sorgente = new Image();
+        sorgente.onload = () => {
+          for (let x = 0; x < sorgente.width; x += 4096) {
+            const larghezza = Math.min(4096, sorgente.width - x);
+            const chiave = config.sfondo + "-parte-" + x;
+            const texture = s.textures.createCanvas(chiave, larghezza, sorgente.height);
+            texture.getContext().drawImage(sorgente, x, 0, larghezza, sorgente.height,
+              0, 0, larghezza, sorgente.height);
+            texture.refresh();
+            parti_sfondo.push({ chiave, x: x / sorgente.width * LUNGHEZZA,
+              larghezza: larghezza / sorgente.width * LUNGHEZZA });
+          }
+          this.loader.nextFile(this, true);
+        };
+        sorgente.onerror = () => this.loader.nextFile(this, false);
+        sorgente.src = this.url;
+      };
+      s.load.addFile(file);
     }
   }
   function create(s) {
@@ -264,21 +290,9 @@ export function registra_livello(config) {
   }
 
   function crea_sfondo(s) {
-    const fondo = PP.shapes.rectangle_add(s, LARGHEZZA / 2, ALTEZZA / 2,
-      LARGHEZZA, ALTEZZA, COLORI.sfondo, 1);
-    fissa(fondo);
-    sfondi_zone = [];
-    for (const zona of config.zone || []) {
-      if (!zona.sfondo) continue;
-      const sfondo = PP.assets.image.add(s, immagini[zona.sfondo],
-        LARGHEZZA / 2, ALTEZZA / 2, 0.5, 0.5);
-      const scala = Math.max(LARGHEZZA / sfondo.geometry.display_width,
-        ALTEZZA / sfondo.geometry.display_height);
-      sfondo.geometry.scale_x = scala;
-      sfondo.geometry.scale_y = scala;
-      sfondo.visibility.hidden = partenza < zona.inizio || partenza >= zona.fine;
-      fissa(sfondo);
-      sfondi_zone.push({ zona, sfondo });
+    for (const parte of parti_sfondo) {
+      s.add.image(parte.x, 0, parte.chiave).setOrigin(0, 0)
+        .setDisplaySize(parte.larghezza, ALTEZZA).setDepth(-100);
     }
   }
 
@@ -383,9 +397,6 @@ export function registra_livello(config) {
   }
 
   function aggiorna_skin_meg() {
-    for (const { zona, sfondo } of sfondi_zone) {
-      sfondo.visibility.hidden = meg.geometry.x < zona.inizio || meg.geometry.x >= zona.fine;
-    }
     skin_meg.setPosition(meg.geometry.x, meg.geometry.y + A_MEG / 2);
     const velocita = PP.physics.get_velocity_x(meg);
     if (velocita !== 0) skin_meg.setFlipX(velocita < 0);
