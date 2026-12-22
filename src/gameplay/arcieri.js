@@ -1,4 +1,5 @@
-import { crea_skin_arciere } from "./skin_nemici.js";
+import { prepara_personaggio } from "./personaggi.js";
+import { crea_skin_arciere, SKIN_ARCIERI } from "./skin_nemici.js";
 import { A_MEG, VITA_TOPO, DANNO_ATTACCO } from "./config.js?v=checkpoint-1";
 
 const ALTEZZA = A_MEG + 12;
@@ -6,18 +7,20 @@ const LARGHEZZA = 44;
 const INTERVALLO = 2400;
 const PREAVVISO = 450;
 const PORTATA = 650;
-const VELOCITA_FRECCIA = 360;
+const VELOCITA_FRECCIA = 400;
 const VITA_ARCIERE = VITA_TOPO * 4;
 
-export function crea_arcieri(s, { meg, postazioni, suolo, blocchi, bloccato,
+export function crea_arcieri(s, { immagini, meg, postazioni, suolo, blocchi, bloccato,
   on_contatto, on_morte, on_freccia }) {
   const frecce = new Set();
+  const texture_freccia = prepara_personaggio(s, immagini.freccia);
   const elenco = postazioni.map(([x, quota = suolo], indice) => {
     const corpo = PP.shapes.rectangle_add(s, x, quota - ALTEZZA / 2,
       LARGHEZZA, ALTEZZA, "0x808080", 1);
     PP.physics.add(s, corpo, PP.physics.type.STATIC);
     corpo.visibility.alpha = 0;
-    const skin = crea_skin_arciere(s, corpo, ALTEZZA);
+    const skin = crea_skin_arciere(s, corpo, ALTEZZA,
+      immagini[SKIN_ARCIERI[indice % SKIN_ARCIERI.length]]);
     const nemico = {
       id: "arciere-" + indice, tipo: "arciere", corpo, skin,
       larghezza: LARGHEZZA, altezza: ALTEZZA, grande: true,
@@ -41,11 +44,8 @@ export function crea_arcieri(s, { meg, postazioni, suolo, blocchi, bloccato,
     const corpo = PP.shapes.rectangle_add(s, x, y, 30, 8, "0x000000", 0);
     PP.physics.add(s, corpo, PP.physics.type.DYNAMIC);
     PP.physics.set_allow_gravity(corpo, false);
-    const skin = s.add.graphics();
-    skin.lineStyle(3, 0xd8bc83).lineBetween(-15, 0, 12, 0);
-    skin.fillStyle(0xe1e7ec).fillTriangle(18, 0, 8, -5, 8, 5);
-    skin.lineStyle(2, 0xf2eee2).lineBetween(-14, -4, -8, 0).lineBetween(-14, 4, -8, 0);
-    skin.setPosition(x, y).setScale(nemico.direzione, 1);
+    const skin = s.add.image(x, y, texture_freccia);
+    skin.setScale(36 / skin.width).setFlipX(nemico.direzione > 0);
     const freccia = { corpo, skin, direzione: nemico.direzione, restante: 2600, collisioni: [] };
     frecce.add(freccia);
     for (const blocco of blocchi) {
@@ -78,7 +78,7 @@ export function crea_arcieri(s, { meg, postazioni, suolo, blocchi, bloccato,
         continue;
       }
       nemico.direzione = dx < 0 ? -1 : 1;
-      nemico.skin.setFlipX(nemico.direzione < 0);
+      nemico.skin.setFlipX(nemico.direzione > 0);
       nemico.recupero -= delta;
       if (nemico.recupero <= PREAVVISO) nemico.skin.setTint(0xffd58a);
       else nemico.skin.clearTint();

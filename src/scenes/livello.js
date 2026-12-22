@@ -120,7 +120,7 @@ registra_livello({
   pattuglie: PATTUGLIE_TOPI,
   venditrice: { x: 810, battute: BATTUTE, ingrediente: "pane" },
   personaggi: [
-    { id: "figlia-fattore", nome: "Figlia del fattore", x: 5220,
+    { id: "figlia-fattore", nome: "Figlia del fattore", skin: "figlia_fattore", x: 5220,
       colore: "0x96B37B", battute: BATTUTE_FIGLIA_FATTORE, ingrediente: "latte" },
     { id: "apprendista", nome: "Apprendista", x: 10220,
       colore: "0xB59AE8", battute: BATTUTE_APPRENDISTA, ingrediente: "uovo" },

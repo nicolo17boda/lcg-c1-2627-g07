@@ -1,7 +1,8 @@
+import { crea_banco_budino } from "./banco_budino.js";
 import { immagine_hud } from "./skin_hud.js";
 import { LARGHEZZA } from "../config.js";
 import { testo, fissa } from "./grafica.js";
-import { TEMA, pannello, titolo } from "./tema.js";
+import { TEMA, pannello } from "./tema.js";
 import { crea_drago } from "./drago.js?v=ricette-1";
 
 export const INGREDIENTI = [
@@ -254,25 +255,11 @@ export function crea_missione_budino(s, {
     selezionati.clear();
     giri = [];
   }
-  const crafting = fisso(pannello(s, 500, 377, 840, 450, TEMA.pannello, 0.98));
-  const intestazione = fisso(titolo(s, 500, 181, "Banco del budino", 32));
-  const slot = INGREDIENTI.map((ingrediente, i) => {
-    const x = 500 + (i % 3 - 1) * 260;
-    const y = 247 + Math.floor(i / 3) * 76;
-    return {
-      fondo: fisso(pannello(s, x, y, 242, 68, TEMA.legno)),
-      titolo: fisso(testo(s, x, y - 15, `${i + 1} · ${ingrediente.nome}`, 16)),
-      valore: fisso(testo(s, x, y + 15, "", 13)),
-    };
+  const banco = crea_banco_budino(s, {
+    ingredienti: INGREDIENTI,
+    ingredienti_regalati: new Set(INGREDIENTI.filter(i => ingrediente_regalato(config, i.id)).map(i => i.id)),
   });
-  const testo_crafting = fisso(testo(s, 500, 516, "", 15));
-  testo_crafting.ph_obj.setWordWrapWidth(800).setAlign("center");
-  const elementi_crafting = [crafting, intestazione, testo_crafting,
-    ...slot.flatMap(elemento => [elemento.fondo, elemento.titolo, elemento.valore])];
-  function mostra_banco(visibile) {
-    elementi_crafting.forEach(elemento => { elemento.visibility.hidden = !visibile; });
-  }
-  mostra_banco(false);
+  banco.mostra(false);
 
   function aggiorna(delta = 1000 / PP.game.get_physics_fps(s)) {
     if (!bloccato() && PP.interactive.kb.is_key_just_down(s, PP.key_codes.I)) {
@@ -286,7 +273,7 @@ export function crea_missione_budino(s, {
       segreto.icona.setAlpha(vicino ? 1 : 0.35);
       segreto.nascondiglio.setAlpha(vicino ? 0.25 : 1);
     }
-    mostra_banco(false);
+    banco.mostra(false);
     if (bloccato()) {
       invito.visibility.hidden = true;
       pannello_invito.visibility.hidden = true;
@@ -298,7 +285,7 @@ export function crea_missione_budino(s, {
     const premuto = PP.interactive.kb.is_key_just_down(s, PP.key_codes.E);
     const messaggio_drago = drago?.aggiorna(delta, premuto) ?? "";
     if (vicino(banco_x)) {
-      mostra_banco(true);
+      banco.mostra(true);
       if (PP.interactive.kb.is_key_just_down(s, PP.key_codes.R) && stato.ricomincia()) svuota_banco();
       if (!stato.impasto_pronto && !stato.drago_sconfitto) {
         const tasti = ["ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT"];
@@ -316,18 +303,11 @@ export function crea_missione_budino(s, {
           if (giri.length === GIRI_MESCOLATA) stato.prepara(selezionati, giri);
         }
       }
-      slot.forEach((elemento, i) => {
-        const id = INGREDIENTI[i].id;
-        PP.shapes.text_change(elemento.valore, selezionati.has(id) ? "Inserito · premi per togliere"
-          : stato.raccolti.has(id) ? "Disponibile · premi per inserire" : ingrediente_regalato(config, id) ? "Da ricevere dall’NPC" : "Da trovare nel mondo");
-      });
-      const anteprima = ricetta_per(selezionati);
-      PP.shapes.text_change(testo_crafting, stato.impasto_pronto
-        ? `${stato.ricetta.nome} · ${stato.ricetta.numero_ingredienti}/${INGREDIENTI.length} ingredienti · ${stato.ricetta.consistenza}\n${stato.cotto ? "Già cotto" : "Impasto pronto! Portalo al forno a destra."}\nR: svuota e ricomincia`
-        : `${selezionati.size}/${INGREDIENTI.length} inseriti · ${anteprima.nome} · Drago ${anteprima.umore}\nBase: pane, latte, uova · Agrumato: + limone e arancia\nUvette e rum: + uvette e rum\nJ / K: mescola nei due versi (${giri.length}/${GIRI_MESCOLATA}) · R: svuota\nAlterna: cremoso · Qualche cambio: rustico · Stesso verso: compatto`);
+      banco.aggiorna({ stato, selezionati, giri,
+        ricetta: stato.ricetta ?? ricetta_per(selezionati), giri_totali: GIRI_MESCOLATA });
       messaggio = stato.drago_sconfitto ? "Il drago ti lascia passare! Raggiungi l’arrivo."
         : stato.impasto_pronto ? "Budino creato · vai al forno a destra oppure premi R per rifarlo"
-        : "1–8: aggiungi o togli ingredienti · Per mescolare servono pane, latte e uova";
+        : "Scegli gli ingredienti e segui la legenda del banco";
     } else if (vicino(forno_x)) {
       if (premuto) stato.cucina();
       messaggio = stato.drago_sconfitto ? "Raggiungi l’arrivo!"

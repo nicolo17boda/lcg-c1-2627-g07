@@ -1,3 +1,4 @@
+import { SKIN_ARCIERI, SKIN_FOLLETTI } from "./skin_nemici.js";
 import { SKIN_INGREDIENTI, prepara_skin_ingredienti } from "./skin_ingredienti.js";
 import { NOMI_SKIN_HUD, prepara_skin_hud } from "./skin_hud.js";
 import { crea_stato_budino, crea_missione_budino } from "./budino.js?v=ricette-1";
@@ -34,7 +35,7 @@ export function registra_livello(config) {
   let fase_porta;
   const dialoghi_finiti = new Set();
   const personaggi = [
-    ...(config.venditrice ? [{ id: "venditrice", nome: "Venditrice", skin: "index",
+    ...(config.venditrice ? [{ id: "venditrice", nome: "Venditrice", skin: "venditrice ",
       ...config.venditrice }] : []),
     ...(config.personaggi || []),
   ];
@@ -51,7 +52,8 @@ export function registra_livello(config) {
 
   function preload(s) {
     for (const nome of [...NOMI_SKIN_HUD, ...Object.values(SKIN_INGREDIENTI), "topo", "padella-24",
-      "terreni-01", "terreni-02", "terreni-03", "terreno_zona1-1", "meg-24", "index"]) {
+      "terreni-01", "terreni-02", "terreni-03", "terreno_zona1-1", "meg-24", "freccia",
+      ...SKIN_ARCIERI, ...SKIN_FOLLETTI, ...personaggi.map(p => p.skin).filter(Boolean)]) {
       immagini[nome] = PP.assets.image.load(s, "assets/images/" + nome + ".png");
     }
     if (!parti_sfondo.length) {
@@ -152,12 +154,12 @@ export function registra_livello(config) {
       on_morte: () => {},
     });
     arcieri = crea_arcieri(s, {
-      meg, postazioni: config.arcieri || [], suolo: SUOLO, blocchi: blocchi_solidi,
+      immagini, meg, postazioni: config.arcieri || [], suolo: SUOLO, blocchi: blocchi_solidi,
       bloccato, on_contatto: nemico => tocca_topo(s, nemico),
       on_morte: () => {}, on_freccia: () => riprova(s),
     });
     const elfi = crea_elfi(s, {
-      meg, pattuglie: config.elfi || [], suolo: SUOLO, blocchi: blocchi_solidi,
+      immagini, meg, pattuglie: config.elfi || [], suolo: SUOLO, blocchi: blocchi_solidi,
       bloccato, on_contatto: nemico => tocca_topo(s, nemico),
       on_morte: () => {},
     });

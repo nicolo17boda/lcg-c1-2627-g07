@@ -1,5 +1,5 @@
 // Rimuove solo lo sfondo collegato ai bordi: il bianco degli occhi resta intatto.
-function prepara_personaggio(s, immagine) {
+export function prepara_personaggio(s, immagine) {
   const chiave = immagine.id + "-personaggio";
   if (s.textures.exists(chiave)) return chiave;
   const sorgente = s.textures.get(immagine.id).getSourceImage();
