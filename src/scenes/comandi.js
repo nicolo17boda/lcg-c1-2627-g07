@@ -28,7 +28,7 @@ export function registra_comandi() {
       "C  ·  Colpisci con la padella",
       "V  ·  Lancia la padella",
       "I  ·  Apri / chiudi la dispensa",
-      "1–9  ·  Al banco: aggiungi o togli i nove ingredienti",
+      "1–8  ·  Al banco: aggiungi o togli gli otto ingredienti",
       "J / K  ·  Mescola nei due versi; R svuota il banco",
       "E  ·  Cuoci al forno / offri il budino al drago",
       "Spazio  ·  Continua o chiudi un dialogo",

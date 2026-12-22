@@ -77,7 +77,7 @@ export function crea_drago(s, {
     const direzione = meg.geometry.x < drago_x ? 1 : -1;
     const x = meg.geometry.x;
     const y = meg.geometry.y - 24;
-    const skin = s.add.image(x, y, "ricetta-budino-cotto").setTint(stato.ricetta.colore).setDepth(50);
+    const skin = s.add.image(x, y, stato.ricetta.texture).setDepth(50);
     const lancio = { x, y, skin, direzione, restante: 2000 };
     budino_lanciato = lancio;
     on_lancia_budino();

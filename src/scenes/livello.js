@@ -127,10 +127,9 @@ registra_livello({
   ],
   posizioni_ingredienti: {
     zucchero: { x: 2275, y: 320, segreto: true },
-    vaniglia: { x: 6695, y: 320, segreto: true },
+    arancia: { x: 6695, y: 320, segreto: true },
     rum: { x: 11595, y: 320, segreto: true },
     limone: { x: 4025, y: 190, segreto: true },
-    caramello: { x: 9165, y: 190, segreto: true },
     uvetta: { x: 13525, y: 180, segreto: true },
   },
 });

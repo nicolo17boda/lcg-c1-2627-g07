@@ -1,3 +1,4 @@
+import { SKIN_INGREDIENTI, prepara_skin_ingredienti } from "./skin_ingredienti.js";
 import { NOMI_SKIN_HUD, prepara_skin_hud } from "./skin_hud.js";
 import { crea_stato_budino, crea_missione_budino } from "./budino.js?v=ricette-1";
 import { ALTEZZA } from "../config.js";
@@ -49,7 +50,7 @@ export function registra_livello(config) {
   const bloccato = () => transizione || game_over || Boolean(dialogo?.attivo);
 
   function preload(s) {
-    for (const nome of [...NOMI_SKIN_HUD, "topo", "padella-24",
+    for (const nome of [...NOMI_SKIN_HUD, ...Object.values(SKIN_INGREDIENTI), "topo", "padella-24",
       "terreni-01", "terreni-02", "terreni-03", "terreno_zona1-1", "meg-24", "index"]) {
       immagini[nome] = PP.assets.image.load(s, "assets/images/" + nome + ".png");
     }
@@ -89,6 +90,7 @@ export function registra_livello(config) {
     blocchi_solidi = [];
     piedi_meg_precedenti = SUOLO;
     skin_hud = prepara_skin_hud(s, immagini);
+    prepara_skin_ingredienti(s, immagini);
     crea_sfondo(s);
     skin_terreni = prepara_skin_terreni(s, immagini);
     meg = PP.shapes.rectangle_add(s, partenza, SUOLO - A_MEG / 2,
